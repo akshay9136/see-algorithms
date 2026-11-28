@@ -35,7 +35,6 @@ export default function HomePage() {
           mechanics.
         </Typography>
       </Box>
-
       <Features />
 
       <Box bgcolor="success.light" color="primary.contrastText" py={6}>
@@ -43,7 +42,6 @@ export default function HomePage() {
           <Typography variant="h5" component="h2" fontWeight={800} gutterBottom>
             Bridge the Gap Between Code and Concept
           </Typography>
-
           <Typography sx={{ opacity: 0.9 }}>
             Textbooks and code editors can sometimes make logic feel abstract.{' '}
             <strong>SEE ALGORITHMS</strong> transforms complex logic into clear,

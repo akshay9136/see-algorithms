@@ -26,8 +26,8 @@
   ],
   "screenshots": [
     {
-      "src": "/logo.png",
-      "sizes": "1800x376",
+      "src": "/og-image.png",
+      "sizes": "1086x362",
       "type": "image/png",
       "form_factor": "wide",
       "label": "See Algorithms - Algorithm Visualization Platform"

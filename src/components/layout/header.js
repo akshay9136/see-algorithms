@@ -145,6 +145,10 @@ function Header(props) {
             <Article sx={{ mr: 1 }} fontSize="small" />
             Articles
           </MenuItem>
+          <MenuItem component={Link} href="/about" onClick={closeMenu}>
+            <Info sx={{ mr: 1 }} fontSize="small" />
+            About
+          </MenuItem>
           <MenuItem component={Link} href="/buy-credits" onClick={closeMenu}>
             <AccountBalanceWallet sx={{ mr: 1 }} fontSize="small" />
             <Typography>AI Credits</Typography>

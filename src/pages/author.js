@@ -130,9 +130,9 @@ export default function AuthorPage() {
             and rigid illustrations &mdash; insufficient for building strong
             mental models of dynamic processes like recursion trees, graph
             traversals, or self-balancing rotations. To solve this for myself
-            and my peers, I began building interactive, canvas-driven
-            visualizations where every pointer move, swap, and state change
-            could be observed in real time.
+            and my peers, I began building interactive, animated visualizations
+            where every pointer move, swap, and state change could be observed in
+            real time.
           </Typography>
 
           <Typography paragraph>
