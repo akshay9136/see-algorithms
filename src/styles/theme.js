@@ -21,19 +21,13 @@ export function getTheme(darkMode) {
     components: {
       MuiTypography: {
         styleOverrides: {
-          h4: {
-            fontSize: '2rem',
-          },
-          h5: {
-            fontSize: '1.4rem',
-          },
+          h4: { fontSize: '2rem' },
+          h5: { fontSize: '1.4rem' },
         },
       },
       MuiButton: {
         styleOverrides: {
-          root: {
-            lineHeight: 1.5,
-          },
+          root: { lineHeight: 1.5 },
         },
       },
       MuiChip: {

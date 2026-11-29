@@ -93,7 +93,9 @@
 
 section:has(> .pseudoCode) {
     min-width: fit-content;
-    margin-bottom: 0;
+    &:not(.article-title ~ *) {
+        margin-bottom: 0;
+    }
 }
 
 .watermark {

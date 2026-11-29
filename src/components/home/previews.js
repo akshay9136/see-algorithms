@@ -48,7 +48,7 @@ const mediaSx = ({ ratio }) => ({
   borderColor: 'divider',
 });
 
-function PreviewMedia({ preview, playing }) {
+function PreviewMedia({ preview, playing, onEnded }) {
   if (playing) {
     return (
       <Box
@@ -58,9 +58,9 @@ function PreviewMedia({ preview, playing }) {
         preload="metadata"
         sx={mediaSx(preview)}
         autoPlay
+        onEnded={onEnded}
         playsInline
         muted
-        loop
       >
         <source src={preview.videoSrc} type="video/mp4" />
       </Box>
@@ -91,6 +91,13 @@ export default function Previews() {
     setSelection(({ selected }) => ({ selected: index, previous: selected }));
   }, []);
 
+  const nextPreview = useCallback(() => {
+    setSelection(({ selected }) => ({
+      selected: (selected + 1) % previews.length,
+      previous: selected,
+    }));
+  }, []);
+
   return (
     <Card elevation={3} sx={{ borderRadius: 2, pt: 1.5 }}>
       <Box px={2} mb={1.5}>
@@ -106,7 +113,6 @@ export default function Previews() {
         activeStep={selected}
         label="Visualization previews"
         slideLabels={previewLabels}
-        autoAdvanceMs={reduceMotion ? undefined : 20000}
         onChange={selectPreview}
       >
         {previews.map((item, index) => (
@@ -115,6 +121,7 @@ export default function Previews() {
               <PreviewMedia
                 preview={item}
                 playing={index === selected && !reduceMotion}
+                onEnded={nextPreview}
               />
             )}
             {index === 0 && (

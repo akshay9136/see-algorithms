@@ -234,7 +234,7 @@ export const Section = memo(function (props) {
       mb={variant === 'h5' ? 4 : 3}
       sx={sx}
     >
-      <Typography variant={variant} component="h2" fontWeight={600} mb={1.5}>
+      <Typography variant={variant} component="h2" mb={1.5}>
         {title}
       </Typography>
       {children}
