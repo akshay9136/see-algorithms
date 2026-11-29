@@ -1,0 +1,161 @@
+.viewport {
+  contain: inline-size;
+  overflow-x: auto;
+  border: 1px solid var(--board-border);
+  border-radius: 8px;
+  background: var(--board-background);
+}
+
+.grid {
+  min-width: 100%;
+  width: max-content;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5.25rem;
+  grid-auto-columns: 2.125rem;
+  column-gap: 0.375rem;
+}
+
+.label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding-inline: 4px;
+  background: var(--board-background);
+  box-shadow: -0.75rem 0 var(--board-background);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.125rem;
+  border: 1px solid var(--board-border);
+  border-radius: 5px;
+  font: 600 1rem ui-monospace, monospace;
+  white-space: pre;
+}
+
+.index {
+  background: none;
+  border-color: transparent;
+  min-height: 1.5rem;
+  color: var(--board-muted);
+  font-size: 0.875rem;
+}
+
+.index[data-aligned] {
+  background: var(--compare-background);
+  border-color: var(--compare);
+  color: inherit;
+}
+
+.index[data-previous] {
+  border: 1px dashed var(--board-muted);
+}
+
+.cell[data-window] {
+  background: var(--board-window);
+}
+
+.cell[data-tone] {
+  background: var(--cell-background);
+  border-color: var(--cell-accent);
+}
+
+.cell[data-tone='compare'] {
+  --cell-background: var(--compare-background);
+  --cell-accent: var(--compare);
+}
+
+.cell[data-tone='mismatch'] {
+  --cell-background: var(--mismatch-background);
+  --cell-accent: var(--mismatch);
+}
+
+.cell[data-tone='matched'] {
+  --cell-background: var(--matched-background);
+  --cell-accent: var(--matched);
+}
+
+.cell[data-tone='shift'] {
+  --cell-background: var(--shift-background);
+  --cell-accent: var(--shift);
+}
+
+.cell[data-tone='outgoing'] {
+  --cell-background: var(--outgoing-background);
+  --cell-accent: var(--outgoing);
+}
+
+.cell[data-tone='incoming'] {
+  --cell-background: var(--incoming-background);
+  --cell-accent: var(--incoming);
+}
+
+.cell[data-confirmed]::after {
+  content: '';
+  position: absolute;
+  inset: auto 3px 2px;
+  border-bottom: 2px solid var(--matched);
+}
+
+.hashTrack,
+.hashPair {
+  display: flex;
+}
+
+.hashPair {
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--board-border);
+  border-radius: 5px;
+  background: var(--board-window);
+}
+
+.hashPair[data-state='candidate'] {
+  border-color: var(--compare);
+  background: var(--compare-background);
+}
+
+.hashPair[data-state='verified'] {
+  border-color: var(--matched);
+  background: var(--matched-background);
+}
+
+.hashPair[data-state='collision'] {
+  border-color: var(--mismatch);
+  background: var(--mismatch-background);
+}
+
+.hashValue {
+  display: grid;
+  justify-items: center;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.hashValue strong,
+.hashRelation {
+  font: 600 1rem ui-monospace, monospace;
+}
+
+.hashRelation {
+  min-width: 1rem;
+  text-align: center;
+}
+
+.hashCollision {
+  font-size: 0.75rem;
+  font-weight: 700;
+}

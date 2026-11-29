@@ -33,6 +33,9 @@ export const algorithms = [
   { id: 'TopSort', name: 'Topological Sorting', category: 'Graph' },
   { id: 'Hamiltonian', name: 'Hamiltonian Cycle', category: 'Graph' },
   { id: 'Eulerian', name: 'Eulerian Cycle', category: 'Graph' },
+  { id: 'NaiveStringSearch', name: 'Naive String Search', category: 'String Matching' },
+  { id: 'KMP', name: 'Knuth–Morris–Pratt (KMP)', category: 'String Matching' },
+  { id: 'RabinKarp', name: 'Rabin–Karp', category: 'String Matching' },
   { id: 'LinkedList', name: 'Linked List', category: 'Data Structures' },
   {
     id: 'DoublyLinkedList',

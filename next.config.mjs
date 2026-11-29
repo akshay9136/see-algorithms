@@ -50,6 +50,7 @@ const nextConfig = {
     return [
       { source: '/sorting', destination: '/' },
       { source: '/graph', destination: '/' },
+      { source: '/string-matching', destination: '/' },
       { source: '/data-structures', destination: '/' },
       { source: '/advanced-trees', destination: '/' },
       { source: '/other', destination: '/' },

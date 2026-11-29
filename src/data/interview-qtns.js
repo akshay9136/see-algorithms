@@ -1,11 +1,50 @@
 /**
- * Centralized registry of technical interview questions for all 28 DSA topics in see-algorithms.
+ * Centralized registry of technical interview questions for See Algorithms.
  * Covers concepts, edge cases, complexity analysis, algorithmic comparisons, and real-world applications.
  */
 
 import Link from 'next/link';
 
 export const interviewQtns = {
+  // --- STRING MATCHING ---
+  NaiveStringSearch: [
+    {
+      question: 'How does Naive String Search find overlapping matches?',
+      answer: (
+        <>
+          It tests every starting index, including the index immediately after a
+          match begins. In <code>aaaa</code>, the pattern <code>aa</code> matches
+          at indices 0, 1, and 2.
+        </>
+      ),
+    },
+  ],
+  KMP: [
+    {
+      question: 'Why does KMP consult the prefix table after a full match?',
+      answer: (
+        <>
+          The last table entry gives the length of the longest proper prefix that
+          is also a suffix of the full pattern. KMP keeps that many matched
+          characters and continues from the next text character, so it can find
+          matches that overlap the one it just recorded.
+        </>
+      ),
+    },
+  ],
+  RabinKarp: [
+    {
+      question: 'Why does Rabin–Karp compare characters when the hashes agree?',
+      answer: (
+        <>
+          Different strings can have the same hash. Character-by-character
+          verification rejects these collisions and ensures that every reported
+          match is exact.
+        </>
+      ),
+    },
+  ],
+
   // --- SORTING ---
   BubbleSort: [
     {

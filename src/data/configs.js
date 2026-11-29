@@ -1,4 +1,16 @@
 export const metaConfigs = {
+  NaiveStringSearch: {
+    title: 'Naive String Search Visualizer | See Algorithms',
+    description: 'Step through every comparison and shift in Naive String Search. Enter your own text and pattern and find overlapping matches.',
+  },
+  KMP: {
+    title: 'Knuth–Morris–Pratt (KMP) Visualizer | See Algorithms',
+    description: 'Build the KMP prefix table step by step, then use it to follow fallbacks and find overlapping matches in your own text.',
+  },
+  RabinKarp: {
+    title: 'Rabin–Karp Visualizer | See Algorithms',
+    description: 'Watch Rabin–Karp update its rolling hash and verify candidate matches in your own text and pattern.',
+  },
   BubbleSort: {
     title: 'Bubble Sort Visualizer | Simple Sorting Algorithm',
     description:

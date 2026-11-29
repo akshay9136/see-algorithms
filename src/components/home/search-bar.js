@@ -6,6 +6,7 @@ export const CATEGORIES = [
   'All',
   'Sorting',
   'Graph',
+  'String Matching',
   'Data Structures',
   'Advanced Trees',
   'Other',

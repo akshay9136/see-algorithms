@@ -1,13 +1,12 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   Box,
-  Button,
   Input,
   MenuItem,
   Select,
   Typography,
 } from '@mui/material';
-import { NavigateNext, Pause, PlayArrow } from '@mui/icons-material';
+import PlaybackControls from './playback-controls';
 import { trackEvent, trackVisualization } from '@/common/analytics';
 import { randomInt, showError, sleep } from '@/common/utils';
 import { newIterator } from '@/common/iterator';
@@ -163,35 +162,13 @@ function InputNumbers(props) {
       )}
 
       {numbers.length > 0 && (
-        <Box display="flex" gap={1}>
-          <Button
-            size="small"
-            variant="contained"
-            onClick={handlePlay}
-            title={status === 1 ? 'Pause' : 'Play'}
-            aria-live="polite"
-            sx={{ minWidth: '40px' }}
-          >
-            {status === 1 ? <Pause /> : <PlayArrow />}
-          </Button>
-          <Button
-            size="small"
-            variant="outlined"
-            onClick={handleNext}
-            disabled={status !== -1}
-            title="Next Step"
-            sx={{ minWidth: 40, px: 0 }}
-          >
-            <NavigateNext />
-          </Button>
-          <Button
-            variant="outlined"
-            onClick={handleReset}
-            sx={{ padding: '4px 12px' }}
-          >
-            Reset
-          </Button>
-        </Box>
+        <PlaybackControls
+          playing={status === 1}
+          onPlay={handlePlay}
+          onNext={handleNext}
+          nextDisabled={status !== -1}
+          onReset={handleReset}
+        />
       )}
     </Box>
   );

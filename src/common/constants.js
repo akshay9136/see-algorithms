@@ -16,6 +16,7 @@ export const Colors = {
 export const CategoryColors = {
   Sorting: 'primary',
   Graph: 'warning',
+  'String Matching': 'info',
   'Data Structures': 'success',
   'Advanced Trees': 'secondary',
   Other: 'info',
