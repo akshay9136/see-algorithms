@@ -39,6 +39,7 @@ const COMPARISONS = [
 
 const categoryMap = {
   sorting: 'Sorting',
+  searching: 'Searching',
   graph: 'Graph',
   'data-structures': 'Data Structures',
   'advanced-trees': 'Advanced Trees',

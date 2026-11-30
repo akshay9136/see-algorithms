@@ -53,7 +53,7 @@ export function hasAnalyticsConsent() {
   }
 }
 
-const categories = ['sorting', 'graph', 'data-structures', 'other'];
+const categories = ['sorting', 'searching', 'graph', 'data-structures', 'other'];
 
 export function analyticsContext(pathname) {
   const path = (pathname || window.location.pathname).split(/[?#]/)[0];

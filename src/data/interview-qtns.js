@@ -840,7 +840,7 @@ return false;`,
       answer: (
         <>
           Maintain three pointers: <code>prev</code> (initialized to{' '}
-          <code>null</code>), <code>curr</code> (head), and <code>next</code>.
+          <code>null</code>), <code>cur</code> (head), and <code>next</code>.
           Iterate through the list:
         </>
       ),
@@ -1259,6 +1259,191 @@ if (temp) head = temp.prev;`,
           requiring queue insertion and extraction taking <var>O(log N)</var>{' '}
           time. If frequencies are pre-sorted, it can be built in{' '}
           <var>O(N)</var> using two linear queues.
+        </>
+      ),
+    },
+  ],
+
+  // --- SEARCHING ---
+  LinearSearch: [
+    {
+      question: 'When is Linear Search preferred over Binary Search?',
+      answer: (
+        <>
+          Linear Search works on unsorted collections, linked lists (where
+          random access is <var>O(n)</var>), and very small arrays where sorting
+          overhead outweighs logarithmic lookup savings.
+        </>
+      ),
+    },
+    {
+      question:
+        'What is Sentinel Linear Search, and how does it speed up the standard loop?',
+      answer: (
+        <>
+          Sentinel Linear Search temporarily places the target value at the last
+          slot of the array (saving the original element first). Because the
+          target is now guaranteed to be found, the loop no longer needs to
+          check <code>i &lt; n</code> on every iteration, cutting per-step
+          branching in half.
+        </>
+      ),
+    },
+    {
+      question:
+        'How can Linear Search be optimized when certain keys are queried much more frequently than others?',
+      answer: (
+        <>
+          On unsorted arrays or linked lists, self-organizing heuristics such as{' '}
+          <strong>Move-to-Front</strong> (move each found item to index 0) or{' '}
+          <strong>Transpose</strong> (swap it one step closer to the front)
+          reduce average lookup time on skewed workloads.
+        </>
+      ),
+    },
+  ],
+
+  BinarySearch: [
+    {
+      question:
+        'How do you modify Binary Search to find the first or last occurrence of a target with duplicates?',
+      answer: (
+        <>
+          Instead of returning immediately when <code>arr[mid] == target</code>,
+          record <code>mid</code> as a candidate answer and keep narrowing: move{' '}
+          <code>high = mid - 1</code> to find the first occurrence (lower
+          bound), or <code>low = mid + 1</code> to find the last occurrence
+          (upper bound).
+        </>
+      ),
+    },
+    {
+      question: 'What is "Binary Search on Answer" and when can it be applied?',
+      answer: (
+        <>
+          Whenever an optimization problem has a monotonic feasibility check
+          (every value above or below a threshold is valid), you can binary
+          search directly over the numeric answer range <code>[min, max]</code>{' '}
+          instead of an explicit array, finding the optimal threshold in{' '}
+          <var>O(log(max &minus; min) · checkCost)</var> time.
+        </>
+      ),
+    },
+  ],
+
+  JumpSearch: [
+    {
+      question: 'When might Jump Search be chosen instead of Binary Search?',
+      answer: (
+        <>
+          Jump Search moves forward sequentially and only steps backward at most
+          once (into the target block), making it advantageous on media or data
+          structures where jumping backward is costly.
+        </>
+      ),
+    },
+    {
+      question:
+        'Why does Jump Search probe min(step, n) - 1 and check prev >= n during the jump phase?',
+      answer: (
+        <>
+          When <var>n</var> is not an exact multiple of{' '}
+          <code>floor(sqrt(n))</code>, the final block is smaller than{' '}
+          <var>step &minus; prev</var>. Clamping with min(step, n) prevents
+          out-of-bounds reads, while checking <code>prev &gt;= n</code> exits
+          cleanly when the target exceeds the largest element.
+        </>
+      ),
+    },
+  ],
+
+  InterpolationSearch: [
+    {
+      question:
+        'Why can Interpolation Search degrade from its O(log log n) average case to O(n)?',
+      answer: (
+        <>
+          It achieves <var>O(log log n)</var> on uniformly distributed sorted
+          keys. On heavily skewed or exponentially growing arrays, the linear
+          probe formula repeatedly lands near one endpoint, shrinking the window
+          by only one element per step (<var>O(n)</var>).
+        </>
+      ),
+    },
+    {
+      question:
+        'What edge case must be handled before computing the probe index?',
+      answer: (
+        <>
+          If <code>arr[low] == arr[high]</code>, the denominator{' '}
+          <code>arr[high] - arr[low]</code> is zero. You must check{' '}
+          <code>arr[low] == target</code> directly before dividing to prevent
+          division by zero.
+        </>
+      ),
+    },
+    {
+      question: 'How do you fix the O(n) worst case for Interpolation Search?',
+      answer: (
+        <>
+          To eliminate the <var>O(n)</var> worst case, hybrid implementations
+          alternate or fall back to{' '}
+          <Link href="/searching/BinarySearch">Binary Search</Link> when probes
+          fail to shrink the window quickly, guaranteeing <var>O(log n)</var>{' '}
+          worst-case time.
+        </>
+      ),
+    },
+  ],
+
+  ExponentialSearch: [
+    {
+      question:
+        'What makes Exponential Search ideal for unbounded or very large sorted arrays?',
+      answer: (
+        <>
+          Exponential Search discovers an upper bound by doubling the index in{' '}
+          <var>O(log i)</var> steps (where <code>i</code> is the target&apos;s
+          position) without needing the array size up front, then runs Binary
+          Search within <var>[bound/2, bound]</var>.
+        </>
+      ),
+    },
+    {
+      question:
+        'Why does Exponential Search check index 0 separately before starting with bound = 1?',
+      answer: (
+        <>
+          The bracketing loop advances by doubling <code>bound *= 2</code>; if{' '}
+          bound started at <code>0</code>, doubling would stay at <code>0</code>{' '}
+          forever. Checking <code>arr[0]</code> first handles index 0 cleanly
+          and lets doubling proceed further.
+        </>
+      ),
+    },
+  ],
+
+  FibonacciSearch: [
+    {
+      question:
+        'How does Fibonacci Search differ from Binary Search in splitting the search range?',
+      answer: (
+        <>
+          Binary Search splits the interval in half using division, whereas
+          Fibonacci Search splits it at Fibonacci offsets using only addition
+          and subtraction, maintaining <var>O(log n)</var> worst-case time.
+        </>
+      ),
+    },
+    {
+      question:
+        'Why is there a final check on offset + 1 after the Fibonacci Search loop?',
+      answer: (
+        <>
+          When F(m) <code>c</code> shrinks to <code>1</code> with{' '}
+          <code>b == 1</code>, one untested candidate element may remain at{' '}
+          <code>offset + 1</code>, which must be compared directly against the
+          target.
         </>
       ),
     },

@@ -43,7 +43,6 @@ export async function validateInput(Component) {
   fireEvent.click(option);
   const input = container.querySelector('input[type="text"]');
   fireEvent.change(input, { target: { value: '' } });
-
   const button = screen.getByRole('button', { name: /play/i });
   fireEvent.click(button);
   await screen.findByRole('presentation');

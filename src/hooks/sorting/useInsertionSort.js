@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAlgorithm, useAnimator } from '@/hooks';
-import { Numbox, SortingVisualizer } from '@/components/common';
+import { Numbers, SortingVisualizer } from '@/components/common';
 import { Box } from '@mui/material';
 import { Colors } from '@/common/constants';
 import { sound, withBoxId } from '@/common/utils';
@@ -65,12 +65,10 @@ for i = 1 to (n - 1):
     const animation = (
         <Box
             className="sorting"
-            sx={{ minWidth: numbers.length * 60, pt: 8 }}
+            sx={{ minWidth: numbers.length * 60 }}
             ref={scope}
         >
-            {numbers.map((num, i) => (
-                <Numbox key={i} index={i} value={num} />
-            ))}
+            <Numbers numbers={numbers} />
         </Box>
     );
 

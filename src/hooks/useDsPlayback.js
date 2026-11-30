@@ -30,7 +30,7 @@ export default function useDsPlayback(props) {
   const [number, setNumber] = useState(props.value ?? randomInt());
   const [status, setStatus] = useState(0);
   const runRef = useRef(null);
-  const itref = useRef([]); // iterators ref
+  const iterators = useRef([]); // iterators ref
 
   const matchingButtons = (btn) => {
     const allButtons = props.allButtons || props.buttons;
@@ -74,15 +74,16 @@ export default function useDsPlayback(props) {
     switch (status) {
       case 0:
         if (btn.animate || validate(btn)) {
-          itref.current = restart(matchingButtons(btn)).map((action) =>
-            newIterator(action, props.scaleDelay, number),
+          const handlers = restart(matchingButtons(btn));
+          iterators.current = handlers.map((fn) =>
+            newIterator(fn, props.scaleDelay, number),
           );
           resume();
         }
         break;
       case 1:
         runRef.current?.control('pause');
-        itref.current.forEach((it) => it.stop());
+        iterators.current.forEach((it) => it.stop());
         setStatus(-1);
         break;
       default:
@@ -94,7 +95,7 @@ export default function useDsPlayback(props) {
   const resume = async () => {
     setStatus(1);
     const run = runRef.current;
-    await Promise.all(itref.current.map((it) => it.start()));
+    await Promise.all(iterators.current.map((it) => it.start()));
     if (runRef.current !== run) return;
     if (isNaN(props.value)) setNumber(randomInt());
     setStatus(0);
@@ -114,8 +115,8 @@ export default function useDsPlayback(props) {
     setStatus(0);
     runRef.current?.cancel();
     runRef.current = null;
-    itref.current.forEach((it) => it.exit());
-    itref.current = [];
+    iterators.current.forEach((it) => it.exit());
+    iterators.current = [];
   };
 
   useEffect(() => handleReset, []);

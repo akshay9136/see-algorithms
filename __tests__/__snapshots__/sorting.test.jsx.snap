@@ -105,7 +105,7 @@ exports[`Selection sort visualization renders in correct order after animation 1
   "{"ty":"0","tx":"480"}",
   "{"ty":"0","tx":"60"}",
   "{"ty":"0","tx":"300"}",
-  "{"ty":"0"}",
+  "{}",
   "{"ty":"0","tx":"240"}",
 ]
 `;

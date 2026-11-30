@@ -7,6 +7,7 @@ module.exports = {
         '/buy-credits',
         '/refund-policy',
         '/sorting/embed/*',
+        '/searching/embed/*',
         '/graph/embed/*',
         '/data-structures/embed/*',
     ],

@@ -1,14 +1,20 @@
 import { useState } from 'react';
 import { useAlgorithm, useAnimator } from '@/hooks';
-import { Numbox, SortingVisualizer } from '@/components/common';
+import { buildPointers, sound, withBoxId } from '@/common/utils';
+import { Numbers, SortingVisualizer } from '@/components/common';
 import { Box } from '@mui/material';
 import { Colors } from '@/common/constants';
-import { sound, withBoxId } from '@/common/utils';
 
 const delay = 400;
 
+const colorLabels = [
+    ['Comparing', Colors.compare],
+    ['In final position', Colors.sorted],
+];
+
 export default function useSelectionSort() {
     const [numbers, setNumbers] = useState([]);
+    const [pointers, setPointers] = useState({});
     const [scope, { tx, ty, bgcolor }] = useAnimator();
     const [pseudocode, setCurrentStep] = useAlgorithm(`
 for i = 0 to (n - 1):
@@ -21,14 +27,14 @@ for i = 0 to (n - 1):
 
     async function* handleSort(values) {
         setNumbers(values);
+        setPointers({});
         const arr = values.map(withBoxId);
         const n = arr.length;
         for (let i = 0; i < n - 1; i++) {
-            yield 1000;
+            yield delay * 2;
             setCurrentStep('1');
-            sound('pop');
-            await ty(arr[i].id, -50);
-            yield delay;
+            setPointers(buildPointers({ min: i }));
+            yield delay * 2;
             let k = i;
             for (let j = i + 1; j < n; j++) {
                 setCurrentStep('2,3');
@@ -37,23 +43,21 @@ for i = 0 to (n - 1):
                 yield delay * 2;
                 if (arr[j].val < arr[k].val) {
                     setCurrentStep('4');
+                    setPointers(buildPointers({ min: j }));
                     sound('pop');
-                    ty(arr[k].id, 0);
-                    ty(arr[j].id, -50);
-                    k = j;
                     yield delay * 2;
+                    k = j;
                 }
             }
             bgcolor(arr[n - 1].id, Colors.white);
-            yield delay * 2;
+            yield delay;
             if (k > i) {
                 setCurrentStep('5');
-                await ty(arr[i].id, 50);
-                sound('swap');
+                setPointers({});
+                yield delay;
                 await swapMin(arr, i, k);
             } else {
-                sound('swap');
-                await ty(arr[k].id, 0);
+                setPointers({});
             }
             bgcolor(arr[i].id, Colors.sorted);
             yield delay;
@@ -65,6 +69,8 @@ for i = 0 to (n - 1):
 
     const swapMin = async (arr, u, v) => {
         const d = v - u;
+        await Promise.all([ty(arr[u].id, 74), ty(arr[v].id, -50)]);
+        sound('swap');
         await Promise.all([
             tx(arr[u].id, v * 60, 0.2 * d),
             tx(arr[v].id, u * 60, 0.2 * d),
@@ -75,23 +81,26 @@ for i = 0 to (n - 1):
 
     const handleStop = () => {
         setNumbers([]);
+        setPointers({});
         setCurrentStep('');
     };
 
     const animation = (
         <Box
             className="sorting"
-            sx={{ minWidth: numbers.length * 60, pt: 8 }}
+            sx={{ minWidth: numbers.length * 60 }}
             ref={scope}
         >
-            {numbers.map((num, i) => (
-                <Numbox key={i} index={i} value={num} />
-            ))}
+            <Numbers numbers={numbers} pointers={pointers} />
         </Box>
     );
 
     const visualizer = (
-        <SortingVisualizer handleSort={handleSort} handleStop={handleStop}>
+        <SortingVisualizer
+            handleSort={handleSort}
+            handleStop={handleStop}
+            colorLabels={colorLabels}
+        >
             {animation}
         </SortingVisualizer>
     );

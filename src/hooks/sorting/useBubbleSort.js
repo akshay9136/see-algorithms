@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { useAlgorithm, useAnimator } from '@/hooks';
-import { Numbox, SortingVisualizer } from '@/components/common';
+import { buildPointers, sound, withBoxId } from '@/common/utils';
+import { Numbers, SortingVisualizer } from '@/components/common';
 import { Box } from '@mui/material';
 import { Colors } from '@/common/constants';
-import { sound, withBoxId } from '@/common/utils';
 
 var arr, delay = 800;
 
+const colorLabels = [
+    ['Comparing', Colors.compare],
+    ['In final position', Colors.sorted],
+];
+
 export default function useBubbleSort() {
     const [numbers, setNumbers] = useState([]);
+    const [pointers, setPointers] = useState({});
+    const [metaText, setMetaText] = useState('');
     const [scope, { tx, bgcolor }] = useAnimator();
     const [pseudocode, setCurrentStep] = useAlgorithm(`
 for i = 1 to (n - 1):
@@ -35,29 +42,37 @@ for i = 1 to (n - 1):
 
     async function* handleSort(values) {
         setNumbers(values);
+        setPointers({});
+        setMetaText('');
         sound('pop');
         arr = values.map(withBoxId);
         let n = arr.length;
         for (let i = 1; i < n; i++) {
             yield delay;
-            setCurrentStep('0,1');
-            yield delay;
             let swapped = false;
-            for (let j = 0; j < n - i; j++) {
+            setCurrentStep('0,1');
+            setPointers({});
+            setMetaText(`i = ${i}, j = ?, swapped = ${swapped}`);
+            yield delay;
+            for (let j = 1; j <= n - i; j++) {
                 setCurrentStep('2,3');
-                await compare(j, j + 1);
+                setPointers(buildPointers({ j }));
+                setMetaText(`i = ${i}, j = ${j}, swapped = ${swapped}`);
+                await compare(j - 1, j);
                 yield delay;
-                if (arr[j].val > arr[j + 1].val) {
+                if (arr[j - 1].val > arr[j].val) {
                     swapped = true;
                     setCurrentStep('4,5');
+                    setMetaText(`i = ${i}, j = ${j}, swapped = ${swapped}`);
                     sound('swap');
-                    await swapNumbers(j, j + 1);
+                    await swapNumbers(j - 1, j);
                     yield delay;
                 }
             }
             let k = n - i;
             bgcolor(arr[k - 1].id, Colors.white);
             bgcolor(arr[k].id, Colors.sorted);
+            setPointers({});
             if (!swapped) {
                 setCurrentStep('6');
                 break;
@@ -66,12 +81,16 @@ for i = 1 to (n - 1):
         arr.forEach((_, i) => {
             bgcolor(`#box${i}`, Colors.sorted);
         });
+        setPointers({});
         yield delay;
         setCurrentStep('');
+        setMetaText('');
     }
 
     const handleStop = () => {
         setNumbers([]);
+        setPointers({});
+        setMetaText('');
         setCurrentStep('');
         arr = undefined;
     };
@@ -79,17 +98,20 @@ for i = 1 to (n - 1):
     const animation = (
         <Box
             className="sorting"
-            sx={{ minWidth: numbers.length * 60, pt: 4 }}
+            sx={{ minWidth: numbers.length * 60 }}
             ref={scope}
         >
-            {numbers.map((num, i) => (
-                <Numbox key={i} index={i} value={num} />
-            ))}
+            <Numbers numbers={numbers} pointers={pointers} />
         </Box>
     );
 
     const visualizer = (
-        <SortingVisualizer handleSort={handleSort} handleStop={handleStop}>
+        <SortingVisualizer
+            handleSort={handleSort}
+            handleStop={handleStop}
+            metaText={metaText}
+            colorLabels={colorLabels}
+        >
             {animation}
         </SortingVisualizer>
     );

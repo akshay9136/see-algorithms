@@ -110,11 +110,6 @@ function deleteAt(index):
                 from the head node in O(n) time.
               </li>
               <li>
-                <strong>Efficient Insertion &amp; Deletion:</strong> Inserting
-                or removing elements at known positions requires only pointer
-                updates in constant O(1) time without shifting elements.
-              </li>
-              <li>
                 <strong>Pointer Overhead:</strong> Every node incurs additional
                 memory overhead to store reference pointers alongside its data
                 payload.

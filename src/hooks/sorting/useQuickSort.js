@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useAlgorithm, useAnimator } from '@/hooks';
-import { ColorLegend, Numbox, SortingVisualizer } from '@/components/common';
+import { buildPointers, sound, withBoxId } from '@/common/utils';
+import { Numbers, SortingVisualizer } from '@/components/common';
 import { Box } from '@mui/material';
 import { Colors } from '@/common/constants';
-import { sound, withBoxId } from '@/common/utils';
 
 var arr, delay = 800;
 
@@ -15,6 +15,7 @@ const colorLabels = [
 
 export default function useQuickSort() {
     const [numbers, setNumbers] = useState([]);
+    const [pointers, setPointers] = useState({});
     const [scope, { tx, ty, bgcolor }] = useAnimator();
     const [pseudocode, setCurrentStep] = useAlgorithm(`
 function partition(start, end):
@@ -33,6 +34,7 @@ function partition(start, end):
         bgcolor(arr[end].id, Colors.pivot);
         yield delay;
         let i = start, j = end - 1;
+        setPointers(buildPointers({ i, j }));
         setCurrentStep('2');
         bgcolor(arr[i].id, Colors.compare);
         bgcolor(arr[j].id, Colors.compare);
@@ -46,16 +48,20 @@ function partition(start, end):
                 if (i <= j) {
                     bgcolor(arr[i].id, Colors.compare);
                     setCurrentStep('4');
+                    setPointers(buildPointers({ i, j }));
                 }
             } else if (arr[j].val > pivot) {
                 bgcolor(arr[j--].id, Colors.white);
                 if (j >= i) {
                     bgcolor(arr[j].id, Colors.compare);
                     setCurrentStep('5');
+                    setPointers(buildPointers({ i, j }));
                 }
             } else {
                 setCurrentStep('6');
+                setPointers({});
                 await swapNumbers(i, j);
+                continue
             }
             yield delay;
         }
@@ -66,13 +72,14 @@ function partition(start, end):
             bgcolor(arr[end].id, Colors.white);
         }
         bgcolor(arr[i].id, Colors.sorted);
+        setPointers({});
         setCurrentStep('');
         return i;
     }
 
     const swapNumbers = async (u, v) => {
         const d = v - u;
-        await Promise.all([ty(arr[u].id, 50), ty(arr[v].id, -50)]);
+        await Promise.all([ty(arr[u].id, 74), ty(arr[v].id, -50)]);
         sound('swap');
         await Promise.all([
             tx(arr[u].id, v * 60, 0.2 * d),
@@ -97,6 +104,7 @@ function partition(start, end):
 
     async function* handleSort(values) {
         setNumbers(values);
+        setPointers({});
         sound('pop');
         arr = values.map(withBoxId);
         yield* quickSort(0, arr.length - 1);
@@ -104,6 +112,7 @@ function partition(start, end):
 
     const handleStop = () => {
         setNumbers([]);
+        setPointers({});
         setCurrentStep('');
         arr = undefined;
     };
@@ -111,12 +120,10 @@ function partition(start, end):
     const animation = (
         <Box
             className="sorting"
-            sx={{ minWidth: numbers.length * 60, pt: 8 }}
+            sx={{ minWidth: numbers.length * 60 }}
             ref={scope}
         >
-            {numbers.map((num, i) => (
-                <Numbox key={i} index={i} value={num} />
-            ))}
+            <Numbers numbers={numbers} pointers={pointers} />
         </Box>
     );
 
@@ -124,12 +131,7 @@ function partition(start, end):
         <SortingVisualizer
             handleSort={handleSort}
             handleStop={handleStop}
-            colorLegend={
-                <ColorLegend
-                    items={colorLabels}
-                    label="Quick Sort color legend"
-                />
-            }
+            colorLabels={colorLabels}
         >
             {animation}
         </SortingVisualizer>

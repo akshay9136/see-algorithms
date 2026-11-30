@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useAlgoPlayback, useSortingUrl } from '@/hooks';
 import {
   Box,
   Button,
@@ -8,57 +9,23 @@ import {
   Typography,
 } from '@mui/material';
 import { NavigateNext, Pause, PlayArrow } from '@mui/icons-material';
-import { trackEvent, trackVisualization } from '@/common/analytics';
-import { randomInt, showError, sleep } from '@/common/utils';
-import { newIterator } from '@/common/iterator';
-import useSortingUrl from '@/hooks/useSortingUrl';
-
-let iterators = [];
+import { randomInt, showError } from '@/common/utils';
+import { trackEvent } from '@/common/analytics';
 
 function InputNumbers(props) {
-  const [urlNumbers] = useSortingUrl();
-  const [numbers, setNumbers] = useState([]);
-  const [status, setStatus] = useState(0);
-  const inputDirty = useRef(false);
-  const runRef = useRef(null);
   const { min = 7, max = 12 } = props;
-  const {
-    startHandlers = [props.onStart],
-    resetHandlers = [props.onReset],
-  } = props;
+  const { startHandlers = [props.onStart], resetHandlers = [props.onReset] } =
+    props;
+
+  const [numbers, setNumbers] = useState([]);
+  const [urlNumbers] = useSortingUrl();
+  const inputDirty = useRef(false);
+  const sizeLabelId = useId();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (urlNumbers) setNumbers(urlNumbers);
   }, [urlNumbers]);
-
-  const handleSelect = (e) => {
-    const size = parseInt(e.target.value);
-    const values = [];
-    for (let i = 0; i < size; i++) {
-      values.push(randomInt());
-    }
-    setNumbers(values);
-    trackEvent('input_modified', { action: 'select' });
-    props.onSelect?.(size);
-  };
-
-  const handleInput = (e, i) => {
-    const value = e.target.value.trim().slice(0, 3);
-    if (!isNaN(value)) {
-      const _numbers = numbers.slice();
-      _numbers[i] = parseInt(value) || '';
-      setNumbers(_numbers);
-      inputDirty.current = true;
-    }
-  };
-
-  const handleBlur = () => {
-    if (inputDirty.current) {
-      trackEvent('input_modified', { action: 'edit_values' });
-    }
-    inputDirty.current = false;
-  };
 
   const validate = () => {
     for (let num of numbers) {
@@ -71,75 +38,71 @@ function InputNumbers(props) {
     return true;
   };
 
-  const resume = async () => {
-    setStatus(1);
-    await Promise.all(iterators.map((it) => it.start()));
-    setStatus(2);
+  const { status, handlePlay, handleNext, handleReset } = useAlgoPlayback({
+    startHandlers,
+    resetHandlers,
+    scaleDelay: props.scaleDelay,
+    inputArgs: [numbers],
+    validate,
+    onReset: () => {
+      setNumbers([]);
+      inputDirty.current = false;
+    },
+  });
+
+  const handleSelect = (e) => {
+    const size = parseInt(e.target.value);
+    const values = [];
+    for (let i = 0; i < size; i++) values.push(randomInt());
+    setNumbers(values);
+    trackEvent('input_modified', { action: 'select' });
+    props.onSelect?.(size);
   };
 
-  const restart = () => {
-    if (validate()) {
-      runRef.current?.cancel();
-      runRef.current = trackVisualization(startHandlers.length);
-      iterators = startHandlers.map((start) =>
-        newIterator(runRef.current.wrap(start), props.scaleDelay, numbers),
-      );
-      resume();
+  const handleInput = (e, i) => {
+    const value = e.target.value.trim().slice(0, 3);
+    if (!isNaN(value)) {
+      const array = numbers.slice();
+      array[i] = value.length ? parseInt(value) : '';
+      setNumbers(array);
+      inputDirty.current = true;
     }
   };
 
-  const handleNext = async () => {
-    setStatus(1);
-    runRef.current?.control('step');
-    const results = await Promise.all(iterators.map((it) => it.next()));
-    const done = results.every((r) => r.done);
-    setStatus(done ? 2 : -1);
-  };
-
-  const handlePlay = () => {
-    switch (status) {
-      case 0:
-        restart();
-        break;
-      case 1:
-        runRef.current?.control('pause');
-        iterators.forEach((it) => it.stop());
-        setStatus(-1);
-        break;
-      case 2:
-        resetHandlers.forEach((reset) => reset());
-        sleep(500).then(restart);
-        break;
-      default:
-        runRef.current?.control('resume');
-        resume();
+  const handleBlur = () => {
+    if (inputDirty.current) {
+      trackEvent('input_modified', { action: 'edit_values' });
     }
+    inputDirty.current = false;
   };
-
-  const handleReset = () => {
-    runRef.current?.control('reset');
-    runRef.current?.cancel();
-    setStatus(0);
-    setNumbers([]);
-    iterators.forEach((it) => it.exit());
-    resetHandlers.forEach((reset) => reset(true));
-  };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => handleReset, []);
 
   return (
     <Box className="inputRow">
-      <Typography variant="subtitle1" fontWeight={600}>
-        {!numbers.length
-          ? 'Select number of elements: '
-          : props.label || 'Enter numbers: '}
-        &nbsp;
-      </Typography>
+      {!numbers.length ? (
+        <Typography
+          id={sizeLabelId}
+          variant="subtitle1"
+          component="label"
+          fontWeight={600}
+        >
+          Select number of elements: &nbsp;
+        </Typography>
+      ) : (
+        <Typography variant="subtitle1" fontWeight={600}>
+          Enter numbers: &nbsp;
+        </Typography>
+      )}
 
       {!numbers.length ? (
-        <Select onChange={handleSelect} className="inputSize" size="small">
-          <MenuItem></MenuItem>
+        <Select
+          size="small"
+          labelId={sizeLabelId}
+          onChange={handleSelect}
+          value=""
+          className="inputSize"
+          inputProps={{ 'aria-label': 'Select size' }}
+        >
+          <MenuItem value=""></MenuItem>
           {Array.from(Array(max - min + 1))
             .map((_, i) => min + i)
             .map((i) => (
@@ -168,8 +131,9 @@ function InputNumbers(props) {
             size="small"
             variant="contained"
             onClick={handlePlay}
-            title={status === 1 ? 'Pause' : 'Play'}
             aria-live="polite"
+            aria-label={status === 1 ? 'Pause' : 'Play'}
+            title={status === 1 ? 'Pause' : 'Play'}
             sx={{ minWidth: '40px' }}
           >
             {status === 1 ? <Pause /> : <PlayArrow />}
@@ -179,6 +143,7 @@ function InputNumbers(props) {
             variant="outlined"
             onClick={handleNext}
             disabled={status !== -1}
+            aria-label="Next Step"
             title="Next Step"
             sx={{ minWidth: 40, px: 0 }}
           >

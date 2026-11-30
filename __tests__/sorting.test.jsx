@@ -10,7 +10,6 @@ import RadixSort from '@/pages/sorting/RadixSort';
 
 describe('Bubble sort visualization', () => {
   testAnimation(BubbleSort);
-
   test('validates input before sorting', () => validateInput(BubbleSort));
 });
 

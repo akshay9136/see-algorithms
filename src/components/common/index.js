@@ -10,11 +10,14 @@ import ComplexityTable from './complexity-table';
 import CustomSeo from './custom-seo';
 import Draggable from './draggable';
 import DrawGraph, { Plane } from './draw-graph';
+import InputNumbers from './input-numbers';
 import DSInput from './ds-input';
 import TreeInput from './tree-input';
-import InputNumbers from './input-numbers';
+import Numbers, { Numbox } from './numbers';
 import SavedDataList from './saved-data';
 import ExamplePicker from './example-picker';
+import SearchInput from './search-input';
+import SearchingVisualizer from './searching-visualizer';
 import SortingVisualizer from './sorting-visualizer';
 import SpeedControl from './speed-control';
 import Spinner from './spinner';
@@ -35,26 +38,16 @@ export {
   DSInput,
   TreeInput,
   InputNumbers,
+  Numbers,
+  Numbox,
   SavedDataList,
   ExamplePicker,
+  SearchInput,
+  SearchingVisualizer,
   SortingVisualizer,
   SpeedControl,
   Spinner,
 };
-
-export const Numbox = memo(function Numbox(props) {
-  const { index, value, ...rest } = props;
-  return (
-    <motion.div
-      className={styles.numbox}
-      animate={{ x: index * 60 }}
-      id={`box${index}`}
-      {...rest}
-    >
-      {value}
-    </motion.div>
-  );
-});
 
 export const Numkey = memo(function Numkey(props) {
   const { index, value, ...rest } = props;

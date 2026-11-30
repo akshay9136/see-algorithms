@@ -121,6 +121,15 @@ function traverse(node, fn) {
     }
 }
 
+function buildPointers(obj) {
+  const map = {};
+  for (const [label, index] of Object.entries(obj)) {
+    if (index < 0) continue;
+    (map[index] ??= []).push(label);
+  }
+  return map;
+}
+
 async function copyTreeUrl(nodes) {
     const json = JSON.stringify(nodes);
     const pageId = location.pathname.split('/').pop();
@@ -194,6 +203,7 @@ export {
     fromDistance,
     createCell,
     traverse,
+    buildPointers,
     copyTreeUrl,
     randomKeys,
     muteSounds,

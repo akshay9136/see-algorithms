@@ -1,14 +1,22 @@
 .sortingVis {
+    width: 100%;
     overflow-x: auto;
+    contain: inline-size;
 }
 
 div:has(> .sortingVis) {
     min-width: 700px;
+    max-width: 100%;
 }
 
 .sorting {
     width: 700px;
     height: 200px;
+    position: relative;
+}
+
+.searching {
+    min-height: 200px;
     position: relative;
 }
 

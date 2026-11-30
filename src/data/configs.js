@@ -76,6 +76,72 @@ export const metaConfigs = {
       { name: 'Count the passes', text: 'Notice how the number of passes equals the number of digits in the largest number.' },
     ],
   },
+  LinearSearch: {
+    title: 'Linear Search Visualizer | Sequential Search Algorithm',
+    description:
+      'Explore how Linear Search scans an array element by element to locate a target value. Step through every index comparison with interactive animations.',
+    howToSteps: [
+      { name: 'Select size and target', text: 'Pick an array size to immediately generate random sorted numbers, and set the target value you want to find.' },
+      { name: 'Start the search', text: 'Click Play to watch Linear Search inspect each element sequentially from left to right.' },
+      { name: 'Pause and step', text: 'Use Pause and Next Step to advance one comparison at a time and inspect each index check.' },
+      { name: 'Observe termination', text: 'The search stops immediately when a match is found, or after checking the last element.' },
+    ],
+  },
+  BinarySearch: {
+    title: 'Binary Search Visualizer | Divide & Conquer Search',
+    description:
+      'Explore how Binary Search finds elements in a sorted array by halving the search window on each step. Step through low, mid, and high pointer updates.',
+    howToSteps: [
+      { name: 'Select size and target', text: 'Pick an array size to immediately render random sorted numbers, then enter or keep the target value.' },
+      { name: 'Start Binary Search', text: 'Click Play to compute the middle index and compare it with the target.' },
+      { name: 'Watch half elimination', text: 'Observe how half of the remaining search window is discarded after each comparison.' },
+      { name: 'Step through pointers', text: 'Pause and use Next Step to trace how low, mid, and high pointers converge.' },
+    ],
+  },
+  JumpSearch: {
+    title: 'Jump Search Visualizer | Block-Based Sorted Search',
+    description:
+      'Explore how Jump Search skips ahead in sqrt(n) blocks and linearly scans the candidate block. Step through jump probes and linear scans interactively.',
+    howToSteps: [
+      { name: 'Select size and target', text: 'Pick an array size to immediately generate random sorted numbers and set a target value.' },
+      { name: 'Watch block jumps', text: 'Click Play to see Jump Search leap forward by floor(sqrt(n)) indices until it passes or reaches the target.' },
+      { name: 'Observe linear scan', text: 'Once the candidate block is bracketed, watch the linear scan locate the target inside that block.' },
+      { name: 'Step through transitions', text: 'Pause and use Next Step to examine both the jump phase and the linear scan phase.' },
+    ],
+  },
+  InterpolationSearch: {
+    title: 'Interpolation Search Visualizer | Proportional Probe Search',
+    description:
+      'Explore how Interpolation Search estimates the target index using linear interpolation on sorted values. Step through every formula probe interactively.',
+    howToSteps: [
+      { name: 'Select size and target', text: 'Pick an array size to immediately generate random sorted numbers and set a target value.' },
+      { name: 'Watch proportional probing', text: 'Click Play to see how the probe formula estimates pos based on the target value relative to arr[low] and arr[high].' },
+      { name: 'Inspect the formula', text: 'Check the live formula readout beneath the array to see how each probe index is calculated.' },
+      { name: 'Compare with Binary Search', text: 'Test targets near the start or end of evenly spaced arrays to see Interpolation Search converge in fewer steps.' },
+    ],
+  },
+  ExponentialSearch: {
+    title: 'Exponential Search Visualizer | Doubling Range & Binary Search',
+    description:
+      'Explore how Exponential Search doubles the bound index to bracket the target, then runs Binary Search on the narrowed range.',
+    howToSteps: [
+      { name: 'Select size and target', text: 'Pick an array size to immediately generate random sorted numbers and enter a target value.' },
+      { name: 'Watch exponential doubling', text: 'Click Play to see the bound double (1, 2, 4, 8...) until arr[bound] exceeds the target or reaches the end.' },
+      { name: 'Observe Binary Search', text: 'Watch Binary Search execute inside the bracketed window [bound/2 .. min(bound, n-1)].' },
+      { name: 'Step through both phases', text: 'Pause and use Next Step to trace the transition from range discovery to binary search.' },
+    ],
+  },
+  FibonacciSearch: {
+    title: 'Fibonacci Search Visualizer | Golden-Ratio Interval Search',
+    description:
+      'Explore how Fibonacci Search narrows a sorted array using Fibonacci offsets and comparisons without division.',
+    howToSteps: [
+      { name: 'Select size and target', text: 'Pick an array size to immediately generate random sorted numbers and choose a target value.' },
+      { name: 'Initialize Fibonacci numbers', text: 'Click Play to find the smallest Fibonacci number greater than or equal to the array length.' },
+      { name: 'Watch Fibonacci shifts', text: 'Observe how offset and the Fibonacci triple (F(m-2), F(m-1), F(m)) shift after each comparison.' },
+      { name: 'Step through comparisons', text: 'Pause and step through to follow how the candidate window shrinks without midpoint division.' },
+    ],
+  },
   DFS: {
     title: 'Depth-First Search Visualizer | Graph Traversal | DFS',
     description:

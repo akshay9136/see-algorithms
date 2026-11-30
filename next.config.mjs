@@ -49,6 +49,7 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: '/sorting', destination: '/' },
+      { source: '/searching', destination: '/' },
       { source: '/graph', destination: '/' },
       { source: '/data-structures', destination: '/' },
       { source: '/advanced-trees', destination: '/' },

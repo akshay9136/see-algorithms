@@ -26,10 +26,11 @@ export default function SpeedControl({ value, onChange, sx }) {
       width="fit-content"
     >
       <Typography
-        id="speed-control-label"
+        id="speed-label"
         variant="body2"
-        color="text.secondary"
         fontWeight={600}
+        whiteSpace="nowrap"
+        color="text.secondary"
       >
         Control speed:
       </Typography>
@@ -40,7 +41,7 @@ export default function SpeedControl({ value, onChange, sx }) {
           if (nextSpeed !== null) onChange(nextSpeed);
         }}
         exclusive
-        aria-labelledby="speed-control-label"
+        aria-labelledby="speed-label"
         sx={{
           '& .MuiToggleButton-root': {
             px: 1.5,

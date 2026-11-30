@@ -5,6 +5,7 @@ import { catalogItems } from '@/data/catalog-items';
 export const CATEGORIES = [
   'All',
   'Sorting',
+  'Searching',
   'Graph',
   'Data Structures',
   'Advanced Trees',

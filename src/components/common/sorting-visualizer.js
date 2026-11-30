@@ -1,9 +1,16 @@
-import useAnimationSpeed from '@/hooks/useAnimationSpeed';
+import { Box, Stack, Typography } from '@mui/material';
 import InputNumbers from './input-numbers';
 import SpeedControl from './speed-control';
-import { Box, Stack } from '@mui/material';
+import ColorLegend from './color-legend';
+import useAnimationSpeed from '@/hooks/useAnimationSpeed';
 
-function SortingVisualizer({ handleSort, handleStop, children, colorLegend }) {
+function SortingVisualizer({
+  handleSort,
+  handleStop,
+  children,
+  colorLabels,
+  metaText,
+}) {
   const { speed, setSpeed, scaleDelay } = useAnimationSpeed();
 
   return (
@@ -17,10 +24,20 @@ function SortingVisualizer({ handleSort, handleStop, children, colorLegend }) {
         <br />
         {children}
       </Stack>
-      <Box display="flex" mt="20px !important">
-        {colorLegend}
-        <SpeedControl value={speed} onChange={setSpeed} sx={{ ml: 'auto' }} />
-      </Box>
+      <Stack spacing={2.5} mt="0 !important">
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          data-testid="sort-meta"
+          sx={{ fontFamily: 'monospace', height: 20 }}
+        >
+          {metaText}
+        </Typography>
+        <Box display="flex">
+          {colorLabels && <ColorLegend items={colorLabels} />}
+          <SpeedControl value={speed} onChange={setSpeed} sx={{ ml: 'auto' }} />
+        </Box>
+      </Stack>
     </>
   );
 }

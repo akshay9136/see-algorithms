@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { useAlgorithm, useAnimator } from '@/hooks';
-import { Edge, Node, Numkey, SortingVisualizer } from '@/components/common';
 import binaryHeap from '@/helpers/maxHeap';
+import { Edge, Node, Numkey, SortingVisualizer } from '@/components/common';
+import { Box } from '@mui/material';
 import { sound } from '@/common/utils';
 import { Colors } from '@/common/constants';
-import { Box } from '@mui/material';
 
 var arr, Tree;
 var delay = 1000;
+
+const colorLabels = [
+    ['Comparing', Colors.compare],
+    ['In final position', Colors.sorted],
+];
 
 export default function useHeapSort() {
     const [numbers, setNumbers] = useState([]);
@@ -113,7 +118,11 @@ for i = n - 1 down to 1:
     );
 
     const visualizer = (
-        <SortingVisualizer handleSort={handleSort} handleStop={handleStop}>
+        <SortingVisualizer
+            handleSort={handleSort}
+            handleStop={handleStop}
+            colorLabels={colorLabels}
+        >
             {animation}
         </SortingVisualizer>
     );
