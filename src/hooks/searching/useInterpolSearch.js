@@ -11,7 +11,7 @@ const colorLabels = [
 
 const delay = 800;
 
-export default function useInterpolationSearch() {
+export default function useInterpolSearch() {
   const [pseudocode, setCurrentStep] = useAlgorithm(`
   low = 0, high = n - 1
   while low <= high and arr[low] <= target <= arr[high]:

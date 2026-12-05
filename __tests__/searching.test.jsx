@@ -6,7 +6,7 @@ import App from '../mocks/context';
 import LinearSearch from '@/pages/searching/LinearSearch';
 import BinarySearch from '@/pages/searching/BinarySearch';
 import JumpSearch from '@/pages/searching/JumpSearch';
-import InterpolationSearch from '@/pages/searching/InterpolationSearch';
+import InterpolSearch from '@/pages/searching/InterpolSearch';
 import ExponentialSearch from '@/pages/searching/ExponentialSearch';
 import FibonacciSearch from '@/pages/searching/FibonacciSearch';
 
@@ -43,7 +43,7 @@ const algorithms = [
   ['Linear Search', LinearSearch],
   ['Binary Search', BinarySearch],
   ['Jump Search', JumpSearch],
-  ['Interpolation Search', InterpolationSearch],
+  ['Interpolation Search', InterpolSearch],
   ['Exponential Search', ExponentialSearch],
   ['Fibonacci Search', FibonacciSearch],
 ];

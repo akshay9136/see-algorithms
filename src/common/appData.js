@@ -12,7 +12,7 @@ export const algorithms = [
   { id: 'BinarySearch', name: 'Binary Search', category: 'Searching' },
   { id: 'JumpSearch', name: 'Jump Search', category: 'Searching' },
   {
-    id: 'InterpolationSearch',
+    id: 'InterpolSearch',
     name: 'Interpolation Search',
     category: 'Searching',
   },

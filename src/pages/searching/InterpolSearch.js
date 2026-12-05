@@ -1,11 +1,11 @@
 import { Box, Divider, Stack, Typography } from '@mui/material';
 import { AdUnit, ComplexityTable, Section } from '@/components/common';
-import { useInterpolationSearch } from '@/hooks/searching';
+import { useInterpolSearch } from '@/hooks/searching';
 import { useBreakpoints } from '@/hooks';
 import Link from 'next/link';
 
-export default function InterpolationSearch() {
-  const { pseudocode, visualizer } = useInterpolationSearch();
+export default function InterpolSearch() {
+  const { pseudocode, visualizer } = useInterpolSearch();
   const { lgup } = useBreakpoints();
 
   return (

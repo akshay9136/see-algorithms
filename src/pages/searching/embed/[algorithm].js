@@ -4,7 +4,7 @@ import {
   useLinearSearch,
   useBinarySearch,
   useJumpSearch,
-  useInterpolationSearch,
+  useInterpolSearch,
   useExponentialSearch,
   useFibonacciSearch,
 } from '@/hooks/searching';
@@ -13,7 +13,7 @@ const hooks = {
   LinearSearch: useLinearSearch,
   BinarySearch: useBinarySearch,
   JumpSearch: useJumpSearch,
-  InterpolationSearch: useInterpolationSearch,
+  InterpolSearch: useInterpolSearch,
   ExponentialSearch: useExponentialSearch,
   FibonacciSearch: useFibonacciSearch,
 };

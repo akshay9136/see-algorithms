@@ -109,7 +109,7 @@ export const metaConfigs = {
       { name: 'Step through transitions', text: 'Pause and use Next Step to examine both the jump phase and the linear scan phase.' },
     ],
   },
-  InterpolationSearch: {
+  InterpolSearch: {
     title: 'Interpolation Search Visualizer | Proportional Probe Search',
     description:
       'Explore how Interpolation Search estimates the target index using linear interpolation on sorted values. Step through every formula probe interactively.',

@@ -1368,7 +1368,7 @@ if (temp) head = temp.prev;`,
     },
   ],
 
-  InterpolationSearch: [
+  InterpolSearch: [
     {
       question:
         'Why can Interpolation Search degrade from its O(log log n) average case to O(n)?',

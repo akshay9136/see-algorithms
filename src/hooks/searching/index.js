@@ -1,7 +1,7 @@
 import useLinearSearch from './useLinearSearch';
 import useBinarySearch from './useBinarySearch';
 import useJumpSearch from './useJumpSearch';
-import useInterpolationSearch from './useInterpolationSearch';
+import useInterpolSearch from './useInterpolSearch';
 import useExponentialSearch from './useExponentialSearch';
 import useFibonacciSearch from './useFibonacciSearch';
 
@@ -9,7 +9,7 @@ export {
   useLinearSearch,
   useBinarySearch,
   useJumpSearch,
-  useInterpolationSearch,
+  useInterpolSearch,
   useExponentialSearch,
   useFibonacciSearch,
 };
