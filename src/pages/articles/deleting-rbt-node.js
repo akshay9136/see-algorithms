@@ -146,9 +146,9 @@ Step 3: Physically delete the old node 25 (it's a red leaf)
             {`DB is left child, sibling S is RED:
 
       P [B]                        S [B]
-     /     \\                     /     \\
+     /     \\                      /     \\
    DB       S [R]    →         P [R]   SR [B]
-           /    \\             /    \\
+           /    \\              /    \\
         SL [B]  SR [B]       DB    SL [B]
 
 → Rotate P left. Recolor: P → Red, S → Black.
@@ -180,7 +180,7 @@ Step 3: Physically delete the old node 25 (it's a red leaf)
 
       P [?]                    P [?+1]
      /     \\                  /      \\
-   DB       S [B]    →      DB        S [R]
+   DB       S [B]    →      DB       S [R]
            /    \\
         SL [B]  SR [B]
 
@@ -213,10 +213,10 @@ Step 3: Physically delete the old node 25 (it's a red leaf)
             {`DB is left child. Sibling S [B], near child SL [R], far child SR [B]:
 
       P [?]                      P [?]
-     /     \\                   /     \\
+     /     \\                    /     \\
    DB       S [B]    →       DB      SL [B]
            /    \\                       \\
-        SL [R]  SR [B]                 S [R]
+        SL [R]  SR [B]                  S [R]
                                           \\
                                          SR [B]
 
@@ -249,10 +249,10 @@ Step 3: Physically delete the old node 25 (it's a red leaf)
             {`DB is left child. Sibling S [B], far child SR [R]:
 
       P [c]                      S [c]
-     /     \\                   /      \\
+     /     \\                    /     \\
    DB       S [B]    →       P [B]    SR [B]
-           /    \\           /    \\
-        SL [?]  SR [R]    DB     SL [?]
+           /    \\            /    \\
+        SL [?]  SR [R]     DB     SL [?]
 
 → Rotate P left.
 → Recolor: S → P's old color (c), P → Black, SR → Black.

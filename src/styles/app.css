@@ -79,7 +79,7 @@
 
 .pseudoCode {
     padding: 8px 0;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     background-color: #efefef;
     border-radius: 8px;
     width: fit-content;
@@ -89,6 +89,12 @@
 .pseudoCode pre {
     margin: 8px 0;
     padding: 4px 24px;
+    font-family: var(--font-mono, monospace);
+    font-weight: 400;
+}
+
+.pseudoCode pre strong {
+    font-weight: 600;
 }
 
 section:has(> .pseudoCode) {

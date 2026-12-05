@@ -51,7 +51,7 @@ function extract():
       </Typography>
       <Typography paragraph>
         Because a binary heap is a{' '}
-        <Link href="/articles/heap-index-math">complete binary tree</Link> (all
+        <Link href="/articles/heap-index-math">Complete Binary Tree</Link> (all
         levels are completely filled except possibly the lowest, which is filled
         from left to right), it requires no pointers and is compactly packed in
         an array. Beyond sorting, binary heaps are the canonical data structure

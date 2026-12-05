@@ -736,11 +736,11 @@ export const interviewQtns = {
         'What is the difference between an Eulerian Path and an Eulerian Cycle?',
       answer: (
         <>
-          An <strong>Eulerian Path</strong> visits every <em>edge</em> in a
-          graph exactly once and exists if exactly <strong>0 or 2</strong>{' '}
-          vertices have an odd degree. An <strong>Eulerian Cycle</strong> is an
-          Eulerian Path that starts and ends at the same vertex, which requires
-          every vertex to have an even degree (0 odd degree vertices).
+          An <strong>Eulerian Path</strong> visits every edge in a graph exactly
+          once and exists if exactly <strong>0 or 2</strong> vertices have an
+          odd degree. An <strong>Eulerian Cycle</strong> is an Eulerian Path
+          that starts and ends at the same vertex, which requires every vertex
+          to have an even degree (0 odd degree vertices).
         </>
       ),
     },
@@ -904,10 +904,10 @@ if (temp) head = temp.prev;`,
         'How is a complete Binary Heap represented efficiently using an array without explicit child pointers?',
       answer: (
         <>
-          For a parent at index <var>i</var> in a 0-indexed array, left child is
-          at <var>2i + 1</var>, right child is at <var>2i + 2</var>, and parent
-          is at <var>(i - 1) / 2</var>. This eliminates the need for explicit
-          child pointers, reducing memory usage.
+          For a parent at index <code>i</code> in a 0-indexed array, left child
+          is at <var>2i + 1</var>, right child is at <var>2i + 2</var>, and
+          parent is at <var>(i - 1) / 2</var>. This eliminates the need for
+          explicit child pointers, reducing memory usage.
         </>
       ),
     },
@@ -1332,6 +1332,17 @@ if (temp) head = temp.prev;`,
   ],
 
   JumpSearch: [
+    {
+      question: 'Why is sqrt(n) the optimal block size for Jump Search?',
+      answer: (
+        <>
+          With block size <var>m</var>, Jump Search makes at most{' '}
+          <var>n / m</var> jumps and at most <var>m - 1</var> linear checks.
+          Minimizing <var>(n / m) + m</var> gives <var>m = √n</var>, yielding{' '}
+          <var>O(√n)</var> total comparisons.
+        </>
+      ),
+    },
     {
       question: 'When might Jump Search be chosen instead of Binary Search?',
       answer: (

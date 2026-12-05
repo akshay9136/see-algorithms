@@ -11,6 +11,13 @@ export const nunito = localFont({
   display: 'swap',
 });
 
+export const robotoMono = localFont({
+  src: '../fonts/roboto-mono-variable.woff2',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+});
+
 export function getTheme(darkMode) {
   return createTheme({
     breakpoints: {

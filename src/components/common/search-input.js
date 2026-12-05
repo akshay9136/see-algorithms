@@ -146,7 +146,7 @@ function SearchInput(props) {
         />
       </Box>
 
-      <Box display="flex" gap={1.5}>
+      <Box display="flex" gap={1}>
         <Button
           size="small"
           variant="contained"

@@ -19,11 +19,11 @@ export default function Eulerian() {
     <Stack spacing={3}>
       <Typography sx={{ pb: 1 }}>
         An <strong>Eulerian Cycle</strong> (or Eulerian Circuit) is a path in a
-        graph that visits every <strong>edge</strong> exactly once and returns
-        to the starting node. In an undirected graph, an Eulerian cycle exists
-        if and only if every vertex has an even degree and all vertices with
-        non-zero degree belong to a single connected component. It is closely
-        related to the famous Seven Bridges of Königsberg problem.
+        graph that visits every edge exactly once and returns to the starting
+        node. In an undirected graph, an Eulerian cycle exists if and only if
+        every vertex has an even degree and all vertices with non-zero degree
+        belong to a single connected component. It is closely related to the
+        famous Seven Bridges of Königsberg problem.
       </Typography>
 
       <Box display="flex" gap={3}>

@@ -3,7 +3,7 @@ import '@/styles/app.css';
 import '@/styles/animation.css';
 import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
-import { getTheme, nunito } from '@/styles/theme';
+import { getTheme, nunito, robotoMono } from '@/styles/theme';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { useRouter } from 'next/router';
@@ -98,7 +98,7 @@ export default function App({
     <CacheProvider value={emotionCache}>
       <SessionProvider session={session}>
         <Head>
-          <style>{`body{ font-family: ${nunito.style.fontFamily}; }`}</style>
+          <style>{`:root{ --font-mono: ${robotoMono.style.fontFamily}; } body{ font-family: ${nunito.style.fontFamily}; }`}</style>
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
