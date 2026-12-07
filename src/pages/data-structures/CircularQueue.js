@@ -5,7 +5,7 @@ import { useAlgorithm, useBreakpoints } from '@/hooks';
 
 export default function CircularQueue(props) {
   const { animation, buttons } = useCircularQueue();
-  const { lgup, xlup } = useBreakpoints();
+  const { lgup, xxlup } = useBreakpoints();
 
   const [enqueueAlgo] = useAlgorithm(`
 function enqueue(value):
@@ -55,12 +55,12 @@ function dequeue():
         <Typography variant="h6" component="h2">
           Pseudocode
         </Typography>
-        <Box display="flex" gap={3}>
+        <Box display="flex" gap={4}>
           <Box display="flex" gap={3} flexWrap="wrap">
             {enqueueAlgo}
             {dequeueAlgo}
           </Box>
-          {xlup ? (
+          {xxlup ? (
             <AdUnit sx={{ maxWidth: 500 }} />
           ) : (
             <AdUnit sx={{ maxWidth: 300 }} />

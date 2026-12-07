@@ -7,6 +7,7 @@ const NODE_TOP = 80;
 const NEXT_EDGE_TOP = 92;
 const PREV_EDGE_TOP = 106;
 const EDGE_WIDTH = 40;
+const TILTED_EDGE_WIDTH = 55;
 
 const delay = 500;
 const dur = { duration: 0.5 };
@@ -23,6 +24,17 @@ function doublyLinkedList({ tx, txy, bgcolor, animate }) {
   const arr = [head];
 
   const length = (node) => (node ? 1 + length(node.next) : -1);
+
+  const settleEdge = (eid, x, y, rotate, width = EDGE_WIDTH) => {
+    txy(eid, x, y);
+    animate(eid, { rotate, width }, dur);
+  };
+
+  const revealEdge = async (eid, arrowId, x, y, rotate) => {
+    await txy(eid, x, y, 0);
+    $(arrowId).css(arrowStyle);
+    animate(eid, { rotate, width: TILTED_EDGE_WIDTH, opacity: 1 }, dur);
+  };
 
   const insertAtHead = (value) => {
     if (!head.next) return insertAtTail(value);
@@ -73,25 +85,36 @@ function doublyLinkedList({ tx, txy, bgcolor, animate }) {
     const key = arr.length;
     const nextEid = `.edge${key - 1}Next`;
     const prevEid = `.edge${key - 1}Prev`;
+    const baseX = k * STEP_SIZE;
     const nodeX = (k + 1) * STEP_SIZE;
-    const centerX = k * STEP_SIZE + STEP_SIZE / 2;
-
+    const nextX = (k + 2) * STEP_SIZE;
+    const centerX = baseX + STEP_SIZE / 2;
+    const next = prev.next;
     await tx(`#box${key}`, centerX);
     await sleep(delay);
-    shiftNodes(prev, k + 2);
-    txy(`#box${key}`, nodeX, NODE_TOP);
+    // Existing prev/next arrows rotate upwards to new node above
+    // new arrows point down from new node
     sound('pop');
-
-    txy(nextEid, nodeX - EDGE_WIDTH, NEXT_EDGE_TOP);
-    $(`.arrow${key - 1}Next`).css(arrowStyle);
-    animate(nextEid, { rotate: 0, width: EDGE_WIDTH, opacity: 1 }, dur);
-
-    txy(prevEid, nodeX + 10, PREV_EDGE_TOP);
-    $(`.arrow${key - 1}Prev`).css(arrowStyle);
-    animate(prevEid, { rotate: 180, width: EDGE_WIDTH, opacity: 1 }, dur);
-
+    const prevToNextEid = next.nextEid;
+    settleEdge(prevToNextEid, baseX + 30, 80, -50, TILTED_EDGE_WIDTH);
+    settleEdge(next.prevEid, baseX + 130, 81, 230, TILTED_EDGE_WIDTH);
+    await Promise.all([
+      revealEdge(prevEid, `.arrow${key - 1}Prev`, baseX + 84, 38, 130),
+      revealEdge(nextEid, `.arrow${key - 1}Next`, baseX + 112, 37, 50),
+    ]);
+    await sleep(delay * 2);
+    // Shift trailing nodes right, settle new node, and flatten all four edges
+    sound('swap');
+    shiftNodes(next, k + 3);
+    tx(`#box${next.key}`, nextX);
+    txy(`#box${key}`, nodeX, NODE_TOP);
+    settleEdge(prevToNextEid, nodeX - EDGE_WIDTH, NEXT_EDGE_TOP, 0);
+    settleEdge(prevEid, nodeX + 10, PREV_EDGE_TOP, 180);
+    settleEdge(nextEid, nextX - EDGE_WIDTH, NEXT_EDGE_TOP, 0);
+    settleEdge(next.prevEid, nextX + 10, PREV_EDGE_TOP, 180);
     await sleep(delay);
-    const newNode = { value, key, nextEid, prevEid, prev };
+    next.nextEid = nextEid;
+    const newNode = { value, key, nextEid: prevToNextEid, prevEid, prev };
     newNode.next = prev.next;
     prev.next = newNode;
     if (newNode.next) newNode.next.prev = newNode;

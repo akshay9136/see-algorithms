@@ -18,7 +18,7 @@ const hooks = {
   FibonacciSearch: useFibonacciSearch,
 };
 
-export default function EmbedSearchingAlgorithm() {
+export default function EmbedAlgorithm() {
   const router = useRouter();
   if (!router.isReady) return <div>Loading...</div>;
 
