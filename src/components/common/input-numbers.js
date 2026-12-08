@@ -89,7 +89,7 @@ function InputNumbers(props) {
         </Typography>
       ) : (
         <Typography variant="subtitle1" fontWeight={600}>
-          Enter numbers: &nbsp;
+          {props.label || 'Enter numbers:'} &nbsp;
         </Typography>
       )}
 

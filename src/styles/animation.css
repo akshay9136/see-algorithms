@@ -1,10 +1,10 @@
-.sortingVis {
+.numbersVis {
     width: 100%;
     overflow-x: auto;
     contain: inline-size;
 }
 
-div:has(> .sortingVis) {
+div:has(> .numbersVis) {
     min-width: 700px;
     max-width: 100%;
 }
@@ -23,13 +23,15 @@ div:has(> .sortingVis) {
 .heapSort,
 .mergeSort,
 .radixSort {
+    width: 700px;
+    height: 300px;
     position: relative;
-    min-height: 300px;
 }
 
 .huffmanTree {
-    position: relative;
+    width: 700px;
     height: 500px;
+    position: relative;
 }
 
 .alphaGrid {

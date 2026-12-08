@@ -1,11 +1,10 @@
-import { Draggable, Edge, ExamplePicker, Node } from '@/components/common';
+import { Canvas, Edge, ExamplePicker, Node } from '@/components/common';
+import { randomKeys, showError, sleep } from '@/common/utils';
 import { useAnimator, useSummary, useTreeControls, useTreeUrl } from '@/hooks';
 import { useEffect, useState, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { randomKeys, showError, sleep } from '@/common/utils';
 import { assignColors } from '@/helpers/redBlackTree';
 import { treeExamples } from '@/data/examples';
-import Paper from '@mui/material/Paper';
 
 export default function useBinaryTree({
   createTree,
@@ -119,38 +118,37 @@ export default function useBinaryTree({
 
   useEffect(() => {
     if (isReady) newTree(nodes);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodes, isReady]);
 
   const animation = (
-    <Paper ref={scope} className="resizable">
-      <Draggable>
-        {numbers.slice(1).map((_, i) => (
-          <Edge key={i} index={i} />
-        ))}
-        {numbers.map((num, i) => (
-          <Node
-            key={i}
-            index={i}
-            value={num}
-            initial={{ opacity: 0 }}
-            showBf={['avl', 'red-black'].includes(treeType)}
-          />
-        ))}
-      </Draggable>
-    </Paper>
+    <Canvas ref={scope}>
+      {numbers.slice(1).map((_, i) => (
+        <Edge key={i} index={i} />
+      ))}
+      {numbers.map((num, i) => (
+        <Node
+          key={i}
+          index={i}
+          value={num}
+          initial={{ opacity: 0 }}
+          showBf={['avl', 'red-black'].includes(treeType)}
+        />
+      ))}
+    </Canvas>
   );
 
   const examples = treeExamples[treeType];
-  const examplePicker = examples?.length > 0 ? (
-    <ExamplePicker
-      examples={examples}
-      onSelect={({ keys, operation, value }) => {
-        inputRef.current.loadExample(operation, value);
-        controls.REFRESH.onClick(keys);
-      }}
-    />
-  ) : null;
+  const examplePicker =
+    examples?.length > 0 ? (
+      <ExamplePicker
+        examples={examples}
+        onSelect={({ keys, operation, value }) => {
+          inputRef.current.loadExample(operation, value);
+          controls.REFRESH.onClick(keys);
+        }}
+      />
+    ) : null;
 
   return {
     animation,

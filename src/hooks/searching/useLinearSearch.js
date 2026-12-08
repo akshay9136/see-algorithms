@@ -37,7 +37,7 @@ return -1
           setCurrentStep('');
           return;
         }
-        await bgcolor(arr[i].id, Colors.rejected);
+        await bgcolor(arr[i].id, Colors.skipped);
       }
       setCurrentStep('2');
       setPointers({});

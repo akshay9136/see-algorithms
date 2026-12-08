@@ -41,7 +41,7 @@ function merge(start, mid, end):
             temp.push(arr[s]);
             sound('swap');
             await txy(arr[s].id, 60 * r, ypos - 60);
-            await bgcolor(arr[s].id, Colors.compare);
+            await bgcolor(arr[s].id, Colors.sorted);
             yield 100;
             s === q ? q++ : p++;
             r++;
@@ -66,11 +66,13 @@ function merge(start, mid, end):
         const mid = Math.floor((start + end) / 2);
         await split(start, mid, ypos);
         yield* mergeSort(start, mid, ypos + 60);
-        for (let i = start; i <= mid; i++) bgcolor(arr[i].id, Colors.enqueue);
         yield delay;
         await split(mid + 1, end, ypos);
         yield* mergeSort(mid + 1, end, ypos + 60);
-        for (let i = mid + 1; i <= end; i++) bgcolor(arr[i].id, Colors.compare);
+        yield delay;
+        for (let i = start; i <= end; i++) {
+            bgcolor(arr[i].id, Colors.enqueue);
+        }
         yield delay;
         yield* merge(start, mid, end, ypos);
     }

@@ -17,7 +17,7 @@ export default function useSelectionSort() {
     const [pointers, setPointers] = useState({});
     const [scope, { tx, ty, bgcolor }] = useAnimator();
     const [pseudocode, setCurrentStep] = useAlgorithm(`
-for i = 0 to (n - 1):
+for i = 0 to (n - 2):
     min = i
     for j = i + 1 to (n - 1):
         if arr[j] < arr[min]:
@@ -35,27 +35,27 @@ for i = 0 to (n - 1):
             setCurrentStep('1');
             setPointers(buildPointers({ min: i }));
             yield delay * 2;
-            let k = i;
+            let min = i;
             for (let j = i + 1; j < n; j++) {
                 setCurrentStep('2,3');
                 bgcolor(arr[j - 1].id, Colors.white);
                 bgcolor(arr[j].id, Colors.compare);
                 yield delay * 2;
-                if (arr[j].val < arr[k].val) {
+                if (arr[j].val < arr[min].val) {
                     setCurrentStep('4');
                     setPointers(buildPointers({ min: j }));
                     sound('pop');
                     yield delay * 2;
-                    k = j;
+                    min = j;
                 }
             }
             bgcolor(arr[n - 1].id, Colors.white);
             yield delay;
-            if (k > i) {
+            if (min > i) {
                 setCurrentStep('5');
                 setPointers({});
                 yield delay;
-                await swapMin(arr, i, k);
+                await swapMin(arr, i, min);
             } else {
                 setPointers({});
             }

@@ -289,3 +289,8 @@ export const baseUrlPg = () => {
         ? 'https://api.cashfree.com/pg'
         : 'https://sandbox.cashfree.com/pg';
 }
+
+export const canvasBg = ({ palette }) =>
+    palette.mode === 'dark'
+        ? `linear-gradient(135deg, ${palette.primary.dark}33 0%, ${palette.secondary.light}33 100%)`
+        : `linear-gradient(135deg, ${palette.primary.light}26 0%, ${palette.secondary.light}26 100%)`;

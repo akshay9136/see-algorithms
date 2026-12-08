@@ -4,6 +4,7 @@ import { Colors } from '@/common/constants';
 import { motion } from 'motion/react';
 import doublyLinkedList from '@/helpers/doublyLinkedList';
 import useLinkedListBase from './useLinkedListBase';
+import { Fragment } from 'react';
 
 export default function useDoublyLinkedList() {
   const { scope, nodes, ...rest } = useLinkedListBase({
@@ -59,10 +60,16 @@ export default function useDoublyLinkedList() {
         </motion.div>
       ))}
       {nodes.slice(1).map((_, i) => (
-        <div key={i}>
-          <Edge index={`${i}Next`} style={{ width: 30 }} />
-          <Edge index={`${i}Prev`} style={{ width: 30 }} />
-        </div>
+        <Fragment key={i}>
+          <Edge
+            index={`${i}Next`}
+            style={{ width: 30, background: '#757575' }}
+          />
+          <Edge
+            index={`${i}Prev`}
+            style={{ width: 30, background: '#757575' }}
+          />
+        </Fragment>
       ))}
     </Box>
   );

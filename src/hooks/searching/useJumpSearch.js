@@ -52,7 +52,7 @@ return -1
       await bgcolor(arr[probe].id, Colors.pivot);
       yield delay;
       if (arr[probe].val < target) {
-        markRange(prev, probe, Colors.rejected);
+        markRange(prev, probe, Colors.skipped);
         prev = step;
         step += blockSize;
         setCurrentStep('2,3');
@@ -77,7 +77,7 @@ return -1
       sound('pop');
       await bgcolor(arr[prev].id, Colors.compare);
       yield delay;
-      await bgcolor(arr[prev].id, Colors.rejected);
+      await bgcolor(arr[prev].id, Colors.skipped);
       setCurrentStep('6');
       if (++prev === Math.min(step, n)) {
         setCurrentStep('7');
@@ -98,7 +98,7 @@ return -1
       setCurrentStep('');
       return;
     }
-    await bgcolor(arr[prev].id, Colors.rejected);
+    await bgcolor(arr[prev].id, Colors.skipped);
     setCurrentStep('9');
     setPointers({});
     yield delay;

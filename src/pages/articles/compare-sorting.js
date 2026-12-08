@@ -7,9 +7,10 @@ import {
   Checkbox,
   FormGroup,
   Divider,
+  Paper,
 } from '@mui/material';
 import { InputNumbers } from '@/components/common';
-import { muteSounds } from '@/common/utils';
+import { canvasBg, muteSounds } from '@/common/utils';
 import {
   useBubbleSort,
   useSelectionSort,
@@ -64,7 +65,7 @@ export default function CompareSorting() {
         comparison counts, and overall strategy.
       </Typography>
 
-      <Typography paragraph>
+      <Typography paragraph color="text.secondary">
         Please note that the animation speed is adjusted for visual clarity and
         does not represent actual computational performance.
       </Typography>
@@ -98,11 +99,10 @@ export default function CompareSorting() {
 
       <Box display="flex" flexWrap="wrap" gap={3} pb={2}>
         {selected.map((id) => (
-          <Box
+          <Paper
             key={id}
-            padding={3}
-            border="1px solid #e0e0e0"
-            borderRadius={2}
+            variant="outlined"
+            sx={{ padding: 3, borderRadius: 2, background: canvasBg }}
           >
             <Typography
               variant="h6"
@@ -114,7 +114,7 @@ export default function CompareSorting() {
             </Typography>
             <br />
             {hooks[id].animation}
-          </Box>
+          </Paper>
         ))}
       </Box>
     </>

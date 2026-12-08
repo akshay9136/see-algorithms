@@ -32,7 +32,7 @@ code {
 }
 
 :root {
-  --color-white: #fff;
+  --color-white: #f5f5f5;
   --color-compare: #ffac1c;
   --color-pivot: #9ec5ff;
   --color-sorted: #9acd32;
@@ -40,8 +40,8 @@ code {
   --color-visited: #ff9800;
   --color-rejected: rgba(0, 0, 0, 0.2);
   --color-vertex: #efefef;
-  --color-stroke: rgba(0, 0, 0, 0.5);
-  --color-label: #404040;
+  --color-stroke: rgba(0, 0, 0, 0.6);
+  --color-label: rgba(0, 0, 0, 0.6);
   --color-btree-node: #e3f1fc;
   --color-btree-leaf: #e8f5e9;
   --color-red-node: #ee4b2b;
@@ -58,7 +58,7 @@ code {
   --color-rejected: rgba(255, 255, 255, 0.1);
   --color-vertex: #1e2a3a;
   --color-stroke: rgba(200, 220, 255, 0.7);
-  --color-label: #e0e0e0;
+  --color-label: rgba(255, 255, 255, 0.7);
   --color-btree-node: #1a2e44;
   --color-btree-leaf: #1a2e1e;
   --color-red-node: #ee4b2b;

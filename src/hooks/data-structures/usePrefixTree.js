@@ -4,7 +4,6 @@ import useUndoRedo from '../useUndoRedo';
 import prefixTree from '@/helpers/prefixTree';
 import TrieCanvas from '@/components/trie-canvas';
 import { showError } from '@/common/utils';
-import { Paper } from '@mui/material';
 
 // Drive the async generator to completion
 async function complete(gen) {
@@ -51,7 +50,7 @@ export default function usePrefixTree() {
   useEffect(() => {
     // URL data initializes the Trie once it is ready.
     if (isReady && nodes) refresh(nodes);
-  // eslint-disable-next-line
+    // eslint-disable-next-line
   }, [nodes, isReady]);
 
   async function insert() {
@@ -117,9 +116,7 @@ export default function usePrefixTree() {
   };
 
   const animation = (
-    <Paper className="resizable">
-      <TrieCanvas nodes={trieState.nodes} edges={trieState.edges} />
-    </Paper>
+    <TrieCanvas nodes={trieState.nodes} edges={trieState.edges} />
   );
 
   return {

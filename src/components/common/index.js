@@ -4,11 +4,11 @@ import { memo } from 'react';
 import AdUnit from './ad-unit';
 import AlgoSteps from './algorithm-steps';
 import Article, { Section, ListItems } from './article';
+import Canvas from './canvas';
 import CodeSnippet from './code-snippet';
 import ColorLegend from './color-legend';
 import ComplexityTable from './complexity-table';
 import CustomSeo from './custom-seo';
-import Draggable from './draggable';
 import DrawGraph, { Plane } from './draw-graph';
 import InputNumbers from './input-numbers';
 import DSInput from './ds-input';
@@ -28,11 +28,11 @@ export {
   Article,
   Section,
   ListItems,
+  Canvas,
   CodeSnippet,
   ColorLegend,
   ComplexityTable,
   CustomSeo,
-  Draggable,
   DrawGraph,
   Plane,
   DSInput,
@@ -55,7 +55,7 @@ export const Numkey = memo(function Numkey(props) {
     <motion.span
       className={`numkey${index}`}
       style={{
-        color: '#606060',
+        color: 'var(--color-label)',
         position: 'absolute',
         fontWeight: 'bold',
         fontSize: 14,

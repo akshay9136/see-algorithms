@@ -70,14 +70,14 @@ return -1
       }
       if (arr[i].val < target) {
         setCurrentStep('6,7,8');
-        markRange(0, i, Colors.rejected);
+        markRange(0, i, Colors.skipped);
         offset = i;
         c = b;
         b = a;
         a = c - b;
       } else {
         setCurrentStep('9,10');
-        markRange(i, highBound, Colors.rejected);
+        markRange(i, highBound, Colors.skipped);
         highBound = i - 1;
         c = a;
         b = b - a;
@@ -101,7 +101,7 @@ return -1
         setCurrentStep('');
         return;
       }
-      await bgcolor(arr[last].id, Colors.rejected);
+      await bgcolor(arr[last].id, Colors.skipped);
     }
     setCurrentStep('15');
     setPointers({});

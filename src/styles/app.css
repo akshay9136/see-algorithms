@@ -54,6 +54,7 @@
     align-items: center;
     z-index: 11;
     width: max-content;
+    height: 40px;
 }
 
 .inputRow .inputSize {
@@ -70,10 +71,9 @@
     min-width: 700px;
     min-height: 500px;
     height: 500px;
-    resize: both;
     overflow: hidden;
     position: relative;
-    border: 1px solid #e5e5e5;
+    resize: both;
     border-radius: 8px;
 }
 
@@ -148,10 +148,6 @@ section:has(> .pseudoCode) {
 [data-theme='dark'] .pseudoCode {
     background-color: #1e1e1e;
     color: #e0e0e0;
-}
-
-[data-theme='dark'] .resizable {
-    border-color: #333;
 }
 
 [data-theme='dark'] .watermark {

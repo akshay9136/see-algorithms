@@ -6,6 +6,7 @@ export const Colors = {
   enqueue: 'var(--color-enqueue)',
   visited: 'var(--color-visited)',
   rejected: 'var(--color-rejected)',
+  skipped: 'color-mix(in srgb, var(--color-rejected) 50%, transparent)',
   vertex: 'var(--color-vertex)',
   stroke: 'var(--color-stroke)',
   label: 'var(--color-label)',

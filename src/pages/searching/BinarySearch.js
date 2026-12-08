@@ -16,7 +16,7 @@ export default function BinarySearch() {
   return (
     <>
       <Typography paragraph>
-        <strong>Binary Search</strong> is a divide-and-conquer searching
+        <strong>Binary Search</strong> is a classic divide-and-conquer searching
         algorithm for sorted arrays. By comparing the target against the middle
         element of the current interval, it eliminates half of the remaining
         candidates on every step, achieving logarithmic lookup time. Even across

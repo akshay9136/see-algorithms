@@ -1,8 +1,9 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Paper, Stack, Typography } from '@mui/material';
 import SearchInput from './search-input';
 import SpeedControl from './speed-control';
 import ColorLegend from './color-legend';
 import useAnimationSpeed from '@/hooks/useAnimationSpeed';
+import { canvasBg } from '@/common/utils';
 
 function SearchingVisualizer({
   sizes,
@@ -16,8 +17,8 @@ function SearchingVisualizer({
   const { speed, setSpeed, scaleDelay } = useAnimationSpeed();
 
   return (
-    <>
-      <Stack spacing={2} className="sortingVis">
+    <Paper sx={{ padding: 3, borderRadius: 2, background: canvasBg }}>
+      <Stack spacing={2} className="numbersVis">
         <SearchInput
           sizes={sizes}
           onSelect={handleSelect}
@@ -28,7 +29,7 @@ function SearchingVisualizer({
         <br />
         {children}
       </Stack>
-      <Stack spacing={2.5} mt="0 !important">
+      <Stack spacing={2} mt={2}>
         <Typography
           variant="body2"
           color="text.secondary"
@@ -42,7 +43,7 @@ function SearchingVisualizer({
           <SpeedControl value={speed} onChange={setSpeed} sx={{ ml: 'auto' }} />
         </Box>
       </Stack>
-    </>
+    </Paper>
   );
 }
 

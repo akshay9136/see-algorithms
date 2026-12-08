@@ -1,4 +1,4 @@
-import Draggable from './common/draggable';
+import Canvas from './common/canvas';
 import { Colors } from '../common/constants';
 import { memo } from 'react';
 
@@ -25,7 +25,7 @@ function TrieCanvas({ nodes, edges }) {
   const hasNodes = Boolean(nodes?.some((n) => n.char !== ''));
 
   return (
-    <Draggable>
+    <Canvas>
       <svg
         // viewBox="0 0 600 400"
         style={styles.svg}
@@ -91,7 +91,7 @@ function TrieCanvas({ nodes, edges }) {
           </text>
         )}
       </svg>
-    </Draggable>
+    </Canvas>
   );
 }
 

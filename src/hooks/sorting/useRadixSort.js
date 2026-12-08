@@ -128,7 +128,7 @@ while (max / exp) > 0:
               style={{
                 fontWeight: 'bold',
                 background: 'transparent',
-                color: '#606060',
+                color: 'var(--color-label)',
                 border: 0,
               }}
             />

@@ -1,11 +1,10 @@
-import { Draggable, Edge, Node, Numkey } from '@/components/common';
+import { Canvas, Edge, Node, Numkey } from '@/components/common';
 import { useEffect, useState } from 'react';
 import { useAnimator, useSummary, useTreeControls, useTreeUrl } from '@/hooks';
 import { sleep, sound } from '@/common/utils';
 import maxHeap from '@/helpers/maxHeap';
-import Paper from '@mui/material/Paper';
 
-var Tree, delay = 500;
+let Tree, delay = 500;
 
 export default function useMaxHeap({ saveData }) {
     const [numbers, setNumbers] = useState([]);
@@ -91,28 +90,26 @@ export default function useMaxHeap({ saveData }) {
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (nodes) newTree(nodes);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [nodes]);
 
     const animation = (
-      <Paper ref={scope} className="resizable">
-        <Draggable>
-          {numbers.slice(1).map((_, i) => (
-            <Edge key={i} index={i} />
-          ))}
-          {numbers.map((num, i) => (
-            <Node key={i} index={i} value={num} style={{ opacity: 0 }} />
-          ))}
-          {numbers.map((_, i) => (
-            <Numkey
-                key={i}
-                index={i}
-                value={i}
-                initial={{ opacity: 0 }}
-            />
-          ))}
-        </Draggable>
-      </Paper>
+      <Canvas ref={scope}>
+        {numbers.slice(1).map((_, i) => (
+          <Edge key={i} index={i} />
+        ))}
+        {numbers.map((num, i) => (
+          <Node key={i} index={i} value={num} style={{ opacity: 0 }} />
+        ))}
+        {numbers.map((_, i) => (
+          <Numkey
+              key={i}
+              index={i}
+              value={i}
+              initial={{ opacity: 0 }}
+          />
+        ))}
+      </Canvas>
     );
 
     const refresh = controls.REFRESH.onClick;

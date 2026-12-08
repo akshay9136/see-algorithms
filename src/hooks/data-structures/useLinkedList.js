@@ -50,7 +50,11 @@ export default function useLinkedList() {
         </motion.div>
       ))}
       {nodes.slice(1).map((_, i) => (
-        <Edge key={i} index={i} style={{ width: 40 }} />
+        <Edge
+          key={i}
+          index={i}
+          style={{ width: 40, background: '#757575' }}
+        />
       ))}
     </Box>
   );

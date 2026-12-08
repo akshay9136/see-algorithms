@@ -47,7 +47,7 @@ export default function useSearchVisualizer({
     const markWindow = (low, high) => {
       for (let i = 0; i < arr.length; i++) {
         const isBetween = i >= low && i <= high;
-        bgcolor(arr[i].id, isBetween ? Colors.white : Colors.rejected);
+        bgcolor(arr[i].id, isBetween ? Colors.white : Colors.skipped);
       }
     };
 

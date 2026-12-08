@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Edge, InputNumbers, Node } from '@/components/common';
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Box, Divider, Paper, Stack, Typography } from '@mui/material';
 import { useAnimator, useSummary } from '@/hooks';
-import { charAt, sound, traverse } from '@/common/utils';
+import { canvasBg, charAt, sound, traverse } from '@/common/utils';
 import { Colors } from '@/common/constants';
 import huffmanTree from '@/helpers/huffmanTree';
 
-var queue, prompt;
+let queue, prompt;
 
 export default function HuffmanCoding() {
-  const [numbers, setNumbers] = useState([]);
   const [alphabets, setAlphabets] = useState([]);
+  const [numbers, setNumbers] = useState([]);
   const [coding, setCoding] = useState({});
   const [scope, animator] = useAnimator();
   const [summary, explain, abort] = useSummary();
@@ -65,7 +65,7 @@ export default function HuffmanCoding() {
   };
 
   const renderInputs = () => (
-    <Stack spacing={1}>
+    <Box>
       {alphabets.length > 0 && (
         <Box className="inputRow">
           <Typography variant="subtitle1" fontWeight={600} mr={2}>
@@ -76,7 +76,7 @@ export default function HuffmanCoding() {
               key={char}
               variant="subtitle2"
               fontWeight={600}
-              mr="2.4rem"
+              mr="2.65rem"
             >
               {char}
             </Typography>
@@ -86,7 +86,7 @@ export default function HuffmanCoding() {
       <InputNumbers
         min={5}
         max={8}
-        label="Frequency: "
+        label="Frequency:"
         onSelect={(n) => {
           const arr = Array(n).fill(null);
           setAlphabets(arr.map((_, i) => toChar(i)));
@@ -95,7 +95,7 @@ export default function HuffmanCoding() {
         onStart={handleStart}
         onReset={handleStop}
       />
-    </Stack>
+    </Box>
   );
 
   return (
@@ -121,8 +121,11 @@ export default function HuffmanCoding() {
       <Box display="flex" flexWrap="wrap" gap={3}>
         <Stack spacing={2}>
           {renderInputs()}
-          <br />
-          <Box className="huffmanTree" sx={{ width: 700, pt: 1 }} ref={scope}>
+          <Paper
+            className="huffmanTree"
+            sx={{ px: 2, py: 3, borderRadius: 2, background: canvasBg }}
+            ref={scope}
+          >
             {numbers.slice(1).map((_, i) => (
               <Edge key={i} index={i} />
             ))}
@@ -143,10 +146,8 @@ export default function HuffmanCoding() {
                 value={char}
                 animate={{ y: i * 50 }}
                 style={{
-                  borderRadius: 8,
-                  backgroundColor: Colors.vertex,
-                  fontWeight: 'bold',
-                  color: Colors.label,
+                  borderRadius: 6,
+                  background: Colors.vertex,
                 }}
               />
             ))}
@@ -164,7 +165,7 @@ export default function HuffmanCoding() {
                 }}
               />
             ))}
-          </Box>
+          </Paper>
         </Stack>
         {summary}
       </Box>
