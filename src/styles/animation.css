@@ -85,7 +85,7 @@ div:has(> .numbersVis) {
 
 .bfs-path .cell,
 .dfs-path .cell {
-    background-color: #ffd580;
+    background-color: #ffbf00;
 }
 
 /* ────── Dark Mode Overrides ────── */

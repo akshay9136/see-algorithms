@@ -98,6 +98,7 @@ function search(node, key):
           </ListItems>
         </Section>
       </Box>
+
       <Divider sx={{ mb: 3 }} />
 
       <Box display="flex" flexWrap="wrap" gap={4}>
@@ -114,6 +115,7 @@ function search(node, key):
         {lgup && xldown && <AdUnit sx={{ maxWidth: 300 }} />}
         {summary}
       </Box>
+
       <Divider sx={{ my: 3 }} />
 
       <Box display="flex" flexWrap="wrap" gap={4}>

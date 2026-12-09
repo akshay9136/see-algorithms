@@ -2,7 +2,7 @@ import { useState, useContext, memo } from 'react';
 import { useGraphControls, useSavedData } from '@/hooks';
 import { graphExamples } from '@/data/examples';
 import { useRouter } from 'next/router';
-import { showError } from '@/common/utils';
+import { canvasBg, showError } from '@/common/utils';
 import { trackEvent } from '@/common/analytics';
 import { showToast } from '../toast';
 import {
@@ -223,22 +223,20 @@ function DrawGraph({
         </Box>
       </Box>
 
-      <Paper className="resizable" sx={{ mb: 1 }}>
+      <Paper className="resizable" sx={{ mb: 1, background: canvasBg }}>
         <Plane />
         <IconButton
           aria-label="Edit graph"
           title="Edit graph"
           onClick={handleEdit}
           disabled={playStatus < 2}
+          color="primary"
           sx={{
             position: 'absolute',
-            top: -1,
-            left: -1,
+            top: 0,
+            left: 0,
             border: 1,
-            borderColor: 'divider',
             borderRadius: 2,
-            bgcolor: 'action.hover',
-            '&:hover': { bgcolor: 'action.selected' },
           }}
         >
           <Edit fontSize="small" />

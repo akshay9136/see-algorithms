@@ -4,7 +4,7 @@ import { algoAnimation as bfsAnimation } from './BFS';
 import { algoAnimation as dfsAnimation } from './DFS';
 import { useBreakpoints, useGraphScope } from '@/hooks';
 import { useEffect } from 'react';
-import { muteSounds } from '@/common/utils';
+import { canvasBg, muteSounds } from '@/common/utils';
 import Link from 'next/link';
 
 export default function BFSvsDFS() {
@@ -54,7 +54,11 @@ export function Visualizer() {
       <Stack spacing={2} ref={dfsRef}>
         <Typography variant="h6">DFS Visualizer</Typography>
         <Box>
-          <Paper className="resizable" sx={{ mb: 1 }}>
+          <Paper
+            className="resizable"
+            variant="outlined"
+            sx={{ mb: 1, background: canvasBg }}
+          >
             <Plane />
           </Paper>
         </Box>
