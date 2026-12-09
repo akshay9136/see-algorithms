@@ -98,7 +98,7 @@ export default function RedBlackTree(props) {
 
       <Divider sx={{ mb: 3 }} />
 
-      <Box display="flex" flexWrap="wrap" gap={3}>
+      <Box display="flex" flexWrap="wrap" gap={4}>
         <Stack spacing={2}>
           <Box display="flex" gap={2}>
             <Typography variant="h6" component="h2">

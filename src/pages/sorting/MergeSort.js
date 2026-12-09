@@ -29,12 +29,12 @@ function mergeSort(start, end):
       </Typography>
       <Divider sx={{ my: 3 }} />
 
-      <Box display="flex" flexWrap="wrap" gap={4}>
+      <Box display="flex" flexWrap="wrap" gap={3}>
         <Section title="Pseudocode" variant="h6">
           {pseudocode}
         </Section>
         {xldown && <AdUnit sx={{ maxWidth: 200 }} />}
-        <Stack spacing={4} flex={1}>
+        <Stack spacing={3} flex={1}>
           <Box display="flex" gap={4}>
             <Section title="Visualizer" variant="h6">
               {algorithm}

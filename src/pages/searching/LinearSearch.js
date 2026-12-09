@@ -21,17 +21,13 @@ export default function LinearSearch() {
       </Typography>
       <Divider sx={{ my: 3 }} />
 
-      <Stack spacing={1.5}>
-        <Box display="flex" gap={4}>
-          <Section title="Pseudocode" variant="h6">
+      <Stack spacing={3}>
+        <Box display="flex" gap={3}>
+          <Section title="Visualizer" variant="h6">
             {pseudocode}
           </Section>
           {lgup && <AdUnit fullWidth="true" />}
         </Box>
-        <br />
-        <Typography variant="h6" component="h2">
-          Visualizer
-        </Typography>
         {visualizer}
       </Stack>
       <Divider sx={{ my: 3 }} />

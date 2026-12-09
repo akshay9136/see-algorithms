@@ -28,19 +28,14 @@ export default function InterpolSearch() {
       </Typography>
       <Divider sx={{ my: 3 }} />
 
-      <Stack spacing={4}>
-        <Box display="flex" gap={4}>
-          <Section title="Pseudocode" variant="h6">
+      <Stack spacing={3}>
+        <Box display="flex" gap={3}>
+          <Section title="Pseudocode & Visualizer" variant="h6">
             {pseudocode}
           </Section>
           {lgup && <AdUnit sx={{ maxWidth: 300 }} />}
         </Box>
-        <Stack spacing={1.5} flex={1}>
-          <Typography variant="h6" component="h2">
-            Visualizer
-          </Typography>
-          {visualizer}
-        </Stack>
+        {visualizer}
       </Stack>
       <Divider sx={{ my: 3 }} />
 

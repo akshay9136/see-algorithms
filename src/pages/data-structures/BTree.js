@@ -100,7 +100,7 @@ function search(node, key):
       </Box>
       <Divider sx={{ mb: 3 }} />
 
-      <Box display="flex" flexWrap="wrap" gap={3}>
+      <Box display="flex" flexWrap="wrap" gap={4}>
         <Stack spacing={2}>
           <Typography component="h2" variant="h6">
             Visualizer

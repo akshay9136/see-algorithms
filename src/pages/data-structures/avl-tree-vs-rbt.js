@@ -1,5 +1,5 @@
 import { AdUnit, TreeInput } from '@/components/common';
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Box, Divider, Typography } from '@mui/material';
 import { useEffect } from 'react';
 import { useBinaryTree } from '@/hooks/data-structures';
 import { useBreakpoints } from '@/hooks';
@@ -45,17 +45,14 @@ export default function AVLvsRedBlack(props) {
       </Typography>
 
       <Divider sx={{ my: 3 }} />
-
-      <Box display="flex" gap={3}>
-        <Box display="flex" flexWrap="wrap" gap={4} alignItems="end">
-          <Stack spacing={2}>
-            <TreeInput
-              {...props}
-              buttons={avlButtons}
-              allButtons={[...avlButtons, ...rbtButtons]}
-            />
-            {avlAnimation}
-          </Stack>
+      <TreeInput
+        {...props}
+        buttons={avlButtons}
+        allButtons={[...avlButtons, ...rbtButtons]}
+      />
+      <Box display="flex" gap={4} mt={2}>
+        <Box display="flex" flexWrap="wrap" gap={3}>
+          {avlAnimation}
           {rbtAnimation}
         </Box>
         {lgup && xxldown && <AdUnit fullWidth="true" />}

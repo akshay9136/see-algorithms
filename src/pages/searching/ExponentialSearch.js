@@ -27,7 +27,7 @@ export default function ExponentialSearch() {
       </Typography>
       <Divider sx={{ my: 3 }} />
 
-      <Box display="flex" flexWrap="wrap" gap={4}>
+      <Box display="flex" flexWrap="wrap" gap={3}>
         <Section title="Pseudocode" variant="h6">
           {pseudocode}
         </Section>

@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Box, Divider, Typography } from '@mui/material';
 import { AdUnit, TreeInput } from '@/components/common';
 import { muteSounds, randomKeys } from '@/common/utils';
 import { useBPlusTree, useBTree } from '@/hooks/data-structures';
@@ -40,17 +40,14 @@ export default function BTreeVsBPlusTree(props) {
       </Typography>
 
       <Divider sx={{ my: 3 }} />
-
-      <Box display="flex" gap={3}>
-        <Box display="flex" flexWrap="wrap" gap={4} alignItems="end">
-          <Stack spacing={2}>
-            <TreeInput
-              {...props}
-              buttons={bTreeButtons}
-              allButtons={[...bTreeButtons, ...bPlusButtons]}
-            />
-            {bTreeAnimation}
-          </Stack>
+      <TreeInput
+        {...props}
+        buttons={bTreeButtons}
+        allButtons={[...bTreeButtons, ...bPlusButtons]}
+      />
+      <Box display="flex" gap={4} mt={2}>
+        <Box display="flex" flexWrap="wrap" gap={3}>
+          {bTreeAnimation}
           {bPlusAnimation}
         </Box>
         {lgup && xxldown && <AdUnit fullWidth="true" />}
