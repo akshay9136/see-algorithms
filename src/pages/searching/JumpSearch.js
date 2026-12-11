@@ -33,7 +33,7 @@ export default function JumpSearch() {
           {visualizer}
         </Stack>
       </Box>
-      <Divider sx={{ my: 3 }} />
+      <Divider sx={{ my: 4 }} />
 
       <Box display="flex" gap={4}>
         <Box flex={1}>

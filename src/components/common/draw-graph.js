@@ -225,22 +225,22 @@ function DrawGraph({
 
       <Paper className="resizable" sx={{ mb: 1, background: canvasBg }}>
         <Plane />
-        <IconButton
-          aria-label="Edit graph"
-          title="Edit graph"
-          onClick={handleEdit}
-          disabled={playStatus < 2}
-          color="primary"
-          sx={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            border: 1,
-            borderRadius: 2,
-          }}
-        >
-          <Edit fontSize="small" />
-        </IconButton>
+        {playStatus === 2 && (
+          <IconButton
+            aria-label="Edit graph"
+            title="Edit graph"
+            onClick={handleEdit}
+            sx={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              border: 1,
+              borderRadius: 2,
+            }}
+          >
+            <Edit fontSize="small" />
+          </IconButton>
+        )}
       </Paper>
 
       {!isEmbed && <SavedDataList onSelect={loadSavedGraph} {...rest} />}

@@ -47,7 +47,7 @@ export default function BinarySearch() {
           {visualizer}
         </Stack>
       </Box>
-      <Divider sx={{ my: 3 }} />
+      <Divider sx={{ my: 4 }} />
 
       <Box display="flex" flexWrap="wrap" gap={4}>
         <Box flex={1}>

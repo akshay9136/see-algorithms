@@ -32,8 +32,8 @@ DFS(u):
   const { xlup } = useBreakpoints();
 
   return (
-    <Stack>
-      <Typography paragraph>
+    <Stack spacing={3}>
+      <Typography sx={{ pb: 1 }}>
         <strong>Depth-First Search (DFS)</strong> explores a graph by going as
         deep as possible along each branch before <strong>backtracking</strong>.
         Think of it as navigating a maze by following one path to its end before
@@ -41,7 +41,7 @@ DFS(u):
         keep track of its path, making it highly effective for cycle detection,
         pathfinding, and solving puzzles.
       </Typography>
-      <br />
+
       <Box display="flex" gap={4} flexWrap="wrap">
         <Box
           sx={{

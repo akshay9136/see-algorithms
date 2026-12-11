@@ -96,7 +96,7 @@ export default function SplayTree(props) {
         </Stack>
         {summary}
       </Box>
-      <Divider sx={{ my: 3 }} />
+      <Divider sx={{ my: 4 }} />
 
       <Box display="flex" gap={4}>
         <ComplexityTable data={complexityData} />

@@ -33,7 +33,7 @@ while components > 1:
   const { lgup, xldown } = useBreakpoints();
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={4}>
       <Typography>
         <strong>Borůvka&apos;s Algorithm</strong> is the oldest known Minimum
         Spanning Tree (MST) algorithm, invented by Otakar Borůvka in 1926. It
@@ -42,18 +42,13 @@ while components > 1:
         components in every iteration, the algorithm quickly reduces the number
         of components until the entire graph becomes a single connected tree.
       </Typography>
+
       <Box display="flex" flexWrap="wrap" gap={4}>
-        <Stack spacing={2}>
-          <Typography variant="h6" component="h2">
-            Pseudocode
-          </Typography>
+        <Section title="Pseudocode" variant="h6">
           {algorithm}
-        </Stack>
-        <Stack spacing={2} flex={1}>
-          <Typography variant="h6" component="h2">
-            Step by Step
-          </Typography>
-          <ListItems component="ol" sx={{ pl: 2 }}>
+        </Section>
+        <Section title="Step by Step" variant="h6" sx={{ mb: 0 }}>
+          <ListItems component="ol" sx={{ pl: 2, mb: 0 }}>
             <li>
               Initialize each vertex as its own isolated{' '}
               <strong>component</strong> (using Union-Find).
@@ -66,16 +61,14 @@ while components > 1:
             <li>Merge (union) the connected components together.</li>
             <li>Repeat until only one component remains — the full MST.</li>
           </ListItems>
-        </Stack>
+        </Section>
       </Box>
       <Divider />
-
       <Box display="flex" gap={3}>
         <Visualizer />
         {lgup && xldown && <AdUnit sx={{ maxWidth: 300 }} />}
       </Box>
       <Divider />
-
       <Box display="flex" flexWrap="wrap" gap={4}>
         <Box flex={1}>
           <Section title="How It Works">
@@ -248,7 +241,7 @@ export function Visualizer() {
           allowDirected={false}
           customSource={false}
         />
-        <Box display="flex" gap={1} mt={2}>
+        <Box display="flex" gap={2} mt={2}>
           <Alert
             severity="info"
             variant="outlined"

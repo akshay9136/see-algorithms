@@ -133,8 +133,10 @@ describe('Graph visualization editor', () => {
     fireEvent.change(source, { target: { value: 'B' } });
     fireEvent.click(getButton('Play'));
     expect(screen.getByTestId('PauseIcon')).toBeInTheDocument();
-    expect(getButton('Edit graph')).toBeDisabled();
-    await waitFor(() => expect(getButton('Edit graph')).toBeEnabled());
+    expect(
+      screen.queryByRole('button', { name: 'Edit graph' }),
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(getButton('Edit graph')).toBeInTheDocument());
     expect(cost).toHaveAttribute('readonly');
     expect(edge).toHaveAttribute('stroke', Colors.visited);
 
@@ -153,7 +155,7 @@ describe('Graph visualization editor', () => {
     fireClick(300, 100);
     expect(selectAll('.edge')).toHaveLength(2);
     await runAnimation('B');
-    expect(getButton('Edit graph')).toBeEnabled();
+    expect(getButton('Edit graph')).toBeInTheDocument();
     expect(selectAll(`.edge[stroke="${Colors.visited}"]`)).toHaveLength(2);
   });
 

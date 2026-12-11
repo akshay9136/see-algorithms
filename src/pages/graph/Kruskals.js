@@ -1,4 +1,4 @@
-import { AdUnit, DrawGraph, ListItems } from '@/components/common';
+import { AdUnit, DrawGraph, ListItems, Section } from '@/components/common';
 import { Box, Divider, Stack, Typography } from '@mui/material';
 import {
   useAlgorithm,
@@ -28,7 +28,7 @@ for each edge (u, v):
   const { lgup, xldown } = useBreakpoints();
 
   return (
-    <Stack spacing={3} width="fit-content">
+    <Stack spacing={4} width="fit-content">
       <Typography>
         <strong>Kruskal&apos;s Algorithm</strong> is another way to find a
         Minimum Spanning Tree (MST) in a graph. It works by iteratively adding
@@ -42,17 +42,11 @@ for each edge (u, v):
       </Typography>
 
       <Box display="flex" flexWrap="wrap" gap={4}>
-        <Stack spacing={2}>
-          <Typography variant="h6" component="h2">
-            Pseudocode
-          </Typography>
+        <Section title="Pseudocode" variant="h6">
           {algorithm}
-        </Stack>
-        <Stack spacing={2} flex={1}>
-          <Typography variant="h6" component="h2">
-            Step by Step
-          </Typography>
-          <ListItems sx={{ pl: 2 }}>
+        </Section>
+        <Section title="Step by Step" variant="h6" sx={{ mb: 0 }}>
+          <ListItems sx={{ pl: 2, mb: 0 }}>
             <li>Sort all edges in non-decreasing order of their weights.</li>
             <li>Initialize an empty set of edges for the MST.</li>
             <li>
@@ -76,7 +70,7 @@ for each edge (u, v):
               </ul>
             </li>
           </ListItems>
-        </Stack>
+        </Section>
       </Box>
       <Divider />
       <Box display="flex" gap={3}>

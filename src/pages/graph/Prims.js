@@ -30,7 +30,7 @@ while MST does not span all vertices:
   const { lgup, xldown } = useBreakpoints();
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={4}>
       <Typography>
         <strong>Prim&apos;s Algorithm</strong> builds a Minimum Spanning Tree
         (MST) by starting with a single node and &quot;growing&quot; the tree
@@ -43,17 +43,11 @@ while MST does not span all vertices:
       </Typography>
 
       <Box display="flex" flexWrap="wrap" gap={4}>
-        <Stack spacing={2}>
-          <Typography variant="h6" component="h2">
-            Pseudocode
-          </Typography>
+        <Section title="Pseudocode" variant="h6">
           {algorithm}
-        </Stack>
-        <Stack spacing={2} flex={1}>
-          <Typography variant="h6" component="h2">
-            Step by Step
-          </Typography>
-          <ListItems component="ol" sx={{ pl: 2 }}>
+        </Section>
+        <Section title="Step by Step" variant="h6" sx={{ mb: 0 }}>
+          <ListItems component="ol" sx={{ pl: 2, mb: 0 }}>
             <li>Initialize an empty set of edges for the MST.</li>
             <li>
               Start with an arbitrary vertex and mark it as visited (part of
@@ -68,7 +62,7 @@ while MST does not span all vertices:
             </li>
             <li>Repeat until all vertices are part of the MST.</li>
           </ListItems>
-        </Stack>
+        </Section>
       </Box>
       <Divider />
       <Box display="flex" gap={3}>

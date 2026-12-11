@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 import { Colors } from '@/common/constants';
 import { sound, withBoxId } from '@/common/utils';
 
-var arr, delay = 500;
+var arr, delay = 400;
 
 export default function useMergeSort() {
     const [numbers, setNumbers] = useState([]);
@@ -73,14 +73,14 @@ function merge(start, mid, end):
         for (let i = start; i <= end; i++) {
             bgcolor(arr[i].id, Colors.enqueue);
         }
-        yield delay;
+        yield delay * 2;
         yield* merge(start, mid, end, ypos);
     }
 
     async function* handleSort(values) {
         setNumbers(values);
         arr = values.map(withBoxId);
-        yield delay;
+        yield delay * 2;
         yield* mergeSort(0, arr.length - 1, 60);
     }
 
