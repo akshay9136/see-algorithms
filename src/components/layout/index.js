@@ -22,7 +22,7 @@ import { AdUnit } from '../common';
 // Preserve server rendering for the content on routes that use it.
 const Affiliates = dynamic(() => import('../affiliates'));
 const InterviewQtns = dynamic(() => import('../interview-qtns'));
-const Discussion = dynamic(() => import('../discussion'), {
+const Feedback = dynamic(() => import('../feedback'), {
   loading: () => <Box flex={1} maxWidth={700} />,
 });
 
@@ -118,7 +118,7 @@ function Layout({ children }) {
               <>
                 <Divider sx={{ my: 3 }} />
                 <Box display="flex" gap={3}>
-                  <Discussion />
+                  <Feedback />
                   {showAds && (
                     <AdUnit key={pathname} fullWidth="true" sx={{ flex: 1 }} />
                   )}

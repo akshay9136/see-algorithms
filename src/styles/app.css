@@ -19,6 +19,7 @@
 }
 
 .content > p,
+.content > div:has(table),
 .content section {
     width: calc(100vw - 4rem);
 }
@@ -33,6 +34,7 @@
     }
 
     .content > p,
+    .content > div:has(table),
     .content section {
         width: auto;
     }
@@ -98,9 +100,9 @@
 }
 
 section:has(> .pseudoCode) {
-    min-width: fit-content;
     &:not(.article-title ~ *) {
         margin-bottom: 0;
+        min-width: fit-content;
     }
 }
 

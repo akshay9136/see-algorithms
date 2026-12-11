@@ -1,7 +1,12 @@
 .numbersVis {
     width: 100%;
-    overflow-x: auto;
-    contain: inline-size;
+}
+
+@media (min-width: 900px) {
+    .numbersVis {
+        overflow-x: auto;
+        contain: inline-size;
+    }
 }
 
 div:has(> .numbersVis) {

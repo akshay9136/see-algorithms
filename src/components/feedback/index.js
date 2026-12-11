@@ -1,4 +1,4 @@
-import { Box, Chip, Link, Skeleton, Stack, Typography } from '@mui/material';
+import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { ChatBubbleOutline } from '@mui/icons-material';
 import { useContext } from 'react';
 import { useSession } from 'next-auth/react';
@@ -10,7 +10,7 @@ import CommentBox from './comment-box';
 import Guidelines from './guidelines';
 
 const styles = {
-  count: { height: 22, fontSize: '0.75rem', fontWeight: 600 },
+  count: { borderRadius: '50%', fontSize: '0.75rem', fontWeight: 600 },
   prompt: {
     py: 2,
     px: 2.5,
@@ -23,7 +23,7 @@ const styles = {
   empty: { textAlign: 'center', py: 5, color: 'text.disabled' },
 };
 
-export default function Discussion() {
+export default function Feedback() {
   const { pathname } = useRouter();
   const { data: session, status } = useSession();
   const { isAdmin } = session?.user || {};
@@ -48,12 +48,12 @@ export default function Discussion() {
 
   return (
     <Box component="section" maxWidth={700} flex={1}>
-      <Stack direction="row" alignItems="center" gap={1} mb={2.5}>
-        <Typography variant="h5">💬 &nbsp;Discussion</Typography>
-        {comments.length > 0 && (
-          <Chip label={comments.length} size="small" sx={styles.count} />
-        )}
-      </Stack>
+      <Typography variant="h5" mb={2.5}>
+        <Box component="span" aria-hidden="true" mr={0.5}>
+          💬
+        </Box>{' '}
+        Feedback
+      </Typography>
 
       {signedIn ? (
         <>
@@ -72,7 +72,7 @@ export default function Discussion() {
             >
               Sign in
             </Link>{' '}
-            to join the discussion
+            to share feedback
           </Typography>
         </Stack>
       )}
@@ -94,7 +94,7 @@ export default function Discussion() {
       ) : (
         <Box sx={styles.empty}>
           <ChatBubbleOutline sx={{ fontSize: 40, mb: 1, opacity: 0.4 }} />
-          <Typography fontWeight={500}>Start the conversation</Typography>
+          <Typography fontWeight={500}>No feedback yet</Typography>
           <Typography variant="body2" sx={{ mt: 0.5 }}>
             Be the first to share your thoughts on this {getTopic()}.
           </Typography>

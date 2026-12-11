@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { Box, Stack, Typography, Collapse, Button } from '@mui/material';
 import { InfoOutlined, ExpandMore, ExpandLess } from '@mui/icons-material';
+import { useState } from 'react';
 
 const styles = {
   container: {
@@ -36,7 +36,7 @@ export default function Guidelines() {
         <Stack direction="row" alignItems="center" gap={1}>
           <InfoOutlined color="primary" fontSize="small" />
           <Typography variant="subtitle2" fontWeight={600}>
-            Discussion Guidelines & Moderation
+            Feedback Guidelines & Moderation
           </Typography>
         </Stack>
         <Button
