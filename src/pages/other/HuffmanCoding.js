@@ -135,8 +135,8 @@ export default function HuffmanCoding() {
                 index={i}
                 value={node.value}
                 showBf={!!node.char}
-                animate={{ x: i * 50 }}
                 style={{ opacity: 0 }}
+                initial={{ x: i * 50 }}
               />
             ))}
             {alphabets.map((char, i) => (
@@ -156,13 +156,13 @@ export default function HuffmanCoding() {
                 key={i}
                 index={i + 200}
                 value={coding[char]}
-                animate={{ x: 56, y: i * 50 }}
                 style={{
                   border: 0,
                   boxShadow: 'none',
                   justifyContent: 'flex-start',
                   background: 'transparent',
                 }}
+                initial={{ x: 56, y: i * 50 }}
               />
             ))}
           </Paper>

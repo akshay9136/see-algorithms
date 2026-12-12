@@ -111,7 +111,7 @@ for i = n - 1 down to 1:
                     key={i}
                     index={i}
                     value={i}
-                    animate={{ x: i * 56 + 20, y: -24 }}
+                    initial={{ x: i * 56 + 20, y: -24 }}
                 />
             ))}
         </Box>

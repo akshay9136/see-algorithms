@@ -22,6 +22,22 @@ export const Numbox = memo(function Numbox(props) {
   );
 });
 
+export const Numkey = memo(function Numkey(props) {
+  const { index, value, ...rest } = props;
+  return (
+    <Typography
+      variant="body2"
+      component={motion.span}
+      className={`numkey${index}`}
+      position="absolute"
+      sx={{ fontWeight: 600, color: 'text.secondary' }}
+      {...rest}
+    >
+      {value}
+    </Typography>
+  );
+});
+
 function Numbers({ numbers, pointers = {}, showIndices = true }) {
   if (!numbers?.length) return null;
 
@@ -35,12 +51,12 @@ function Numbers({ numbers, pointers = {}, showIndices = true }) {
             sx={{
               position: 'absolute',
               left: i * 60,
-              bottom: 8,
+              bottom: 0,
               width: 60,
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'center',
-              gap: 0.5,
+              gap: '5px',
             }}
           >
             {pointers[i]?.map((label) => (
@@ -60,7 +76,7 @@ function Numbers({ numbers, pointers = {}, showIndices = true }) {
       </Box>
 
       {/* Array value boxes */}
-      <Box position="relative" height={46}>
+      <Box position="relative" height={40} mt={1}>
         {numbers.map((num, i) => (
           <Numbox key={i} index={i} value={num} />
         ))}
@@ -68,24 +84,14 @@ function Numbers({ numbers, pointers = {}, showIndices = true }) {
 
       {/* Array indices */}
       {showIndices && (
-        <Box position="relative" height={24}>
+        <Box position="relative" height={20} mt={1}>
           {numbers.map((_, i) => (
-            <Typography
+            <Numkey
               key={i}
-              component="span"
-              variant="body2"
-              sx={{
-                position: 'absolute',
-                top: 4,
-                left: i * 60 + 5,
-                width: 50,
-                textAlign: 'center',
-                fontWeight: 600,
-                color: 'text.secondary',
-              }}
-            >
-              {i}
-            </Typography>
+              index={i}
+              value={i}
+              initial={{ x: i * 60 + 5, width: 50, textAlign: 'center' }}
+            />
           ))}
         </Box>
       )}

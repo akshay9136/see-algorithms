@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Paper, Typography } from '@mui/material';
 import { Node, Edge } from '@/components/common';
 import { charAt } from '@/common/utils';
 import { memo } from 'react';
@@ -14,6 +14,8 @@ function UnionFind({ size, scope }) {
       minHeight={300}
       ref={scope}
       position="relative"
+      component={Paper}
+      sx={{ py: 2, borderRadius: 2 }}
     >
       <Typography variant="h6" textAlign="center">
         Union-Find

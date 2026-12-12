@@ -13,7 +13,7 @@ import DrawGraph, { Plane } from './draw-graph';
 import InputNumbers from './input-numbers';
 import DSInput from './ds-input';
 import TreeInput from './tree-input';
-import Numbers, { Numbox } from './numbers';
+import Numbers, { Numbox, Numkey } from './numbers';
 import SavedDataList from './saved-data';
 import ExamplePicker from './example-picker';
 import SearchInput from './search-input';
@@ -40,6 +40,7 @@ export {
   InputNumbers,
   Numbers,
   Numbox,
+  Numkey,
   SavedDataList,
   ExamplePicker,
   SearchInput,
@@ -48,24 +49,6 @@ export {
   SpeedControl,
   Spinner,
 };
-
-export const Numkey = memo(function Numkey(props) {
-  const { index, value, ...rest } = props;
-  return (
-    <motion.span
-      className={`numkey${index}`}
-      style={{
-        color: 'var(--color-label)',
-        position: 'absolute',
-        fontWeight: 'bold',
-        fontSize: 14,
-      }}
-      {...rest}
-    >
-      {value}
-    </motion.span>
-  );
-});
 
 export const Node = memo(function Node(props) {
   const { index, value, showBf, ...rest } = props;

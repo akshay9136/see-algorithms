@@ -241,7 +241,7 @@ export function Visualizer() {
           allowDirected={false}
           customSource={false}
         />
-        <Box display="flex" gap={2} mt={2}>
+        <Box display="flex" gap={1.5} mt={2}>
           <Alert
             severity="info"
             variant="outlined"
