@@ -9,7 +9,7 @@ const H_GAP = 30; // horizontal gap between siblings
  */
 function layoutTree(node, depth, leftOffset) {
   if (!node) return leftOffset;
-  node.y = depth * V_GAP + 50;
+  node.y = depth * V_GAP + 40;
 
   if (node.children.size === 0) {
     node.x = leftOffset + NODE_W / 2;
@@ -38,7 +38,7 @@ export function unionFindLayout(size) {
       children: new Map(),
       parent: null,
       x: i * 66 + 44,
-      y: 50,
+      y: 40,
     };
   }
 

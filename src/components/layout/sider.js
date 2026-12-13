@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
 import {
   Accordion,
   AccordionDetails,
@@ -10,13 +9,14 @@ import {
 } from '@mui/material';
 import { ExpandMore } from '@mui/icons-material';
 import { algorithms, categories } from '@/common/appData';
+import { articles } from '@/data/articles';
 import styles from '@/styles/sider.module.css';
 import Link from 'next/link';
 
 function Sider({ selected }) {
-  const algo = algorithms.findObj('id', selected) || {};
-  const { query } = useRouter();
-  const { category = query.category } = algo;
+  const algo = algorithms.findObj('id', selected);
+  const article = articles.findObj('id', selected);
+  const category = algo?.category || article?.category;
   const [expanded, setExpanded] = useState(category || 'Sorting');
 
   const getPathname = (_cat, algoId) => {

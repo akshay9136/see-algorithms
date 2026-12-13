@@ -89,7 +89,6 @@ const Articles = () => {
       <NextSeo
         title="Articles on DSA - See Algorithms"
         description={description}
-        canonical={pageUrl}
         openGraph={{
           url: pageUrl,
           title: 'Articles on DSA - See Algorithms',

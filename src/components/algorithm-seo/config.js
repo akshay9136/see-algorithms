@@ -5,7 +5,6 @@ export const defaultSeoConfig = {
   title: 'See Algorithms - Interactive Algorithm Visualizations',
   description:
     'Learn algorithms through interactive visualizations. Step-by-step animations for sorting, searching, graph algorithms, and data structures. Perfect for students and educators.',
-  canonical: SITE_URL,
   openGraph: {
     type: 'website',
     locale: 'en_US',

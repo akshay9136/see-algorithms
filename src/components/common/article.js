@@ -15,13 +15,13 @@ import {
 } from '@mui/icons-material';
 import { articles } from '@/data/articles';
 import { SITE_AUTHOR, SITE_URL } from '@/utils/constants';
-import { memo, useEffect } from 'react';
 import { useMediaQuery } from '@mui/material';
 import { useRouter } from 'next/router';
 import { NextSeo } from 'next-seo';
 import AdUnit from './ad-unit';
 import NextLink from 'next/link';
 import Head from 'next/head';
+import { memo } from 'react';
 
 function formatDate(iso) {
   if (!iso) return null;
@@ -57,8 +57,8 @@ function Container({ children }) {
 }
 
 function Article({ title, summary, children }) {
-  const router = useRouter();
-  const articleId = router.pathname.split('/').pop();
+  const { pathname } = useRouter();
+  const articleId = pathname.split('/').pop();
   const { category, date } = articles.find((a) => a.id === articleId) || {};
 
   const pageUrl = `${SITE_URL}/articles/${articleId}`;
@@ -105,21 +105,11 @@ function Article({ title, summary, children }) {
     ],
   };
 
-  const { pathname } = router;
-
-  useEffect(() => {
-    const query = { category };
-    if (router.query.category !== category) {
-      router.replace({ pathname, query }, undefined, { shallow: true });
-    }
-  }, [category, pathname, router]);
-
   return (
     <Container>
       <NextSeo
         title={`${title} - See Algorithms`}
         description={summary}
-        canonical={pageUrl}
         openGraph={{
           url: pageUrl,
           title: `${title} - See Algorithms`,

@@ -53,7 +53,7 @@ export default function AlgorithmCatalog() {
 
   useEffect(() => {
     const cat = asPath.split('/')[1].split('#')[0];
-    // eslint-disable-next-line
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (categoryMap[cat]) setCategory(categoryMap[cat]);
   }, [asPath]);
 

@@ -82,7 +82,6 @@ export default function AuthorPage() {
           name="description"
           content={`${SITE_AUTHOR.name} is the creator of See Algorithms — an interactive platform for learning sorting, graph, and data structure algorithms through step-by-step visualizations.`}
         />
-        <link rel="canonical" href={SITE_AUTHOR.url} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_SCHEMA) }}

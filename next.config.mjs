@@ -18,6 +18,10 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/:path(.*\\.[gG][iI][fF])',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+      {
         source: '/sorting/embed/:path*',
         headers: [
           { key: 'Content-Security-Policy', value: 'frame-ancestors *' },

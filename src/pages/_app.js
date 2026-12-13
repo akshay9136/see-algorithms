@@ -20,8 +20,8 @@ import { defaultSeoConfig } from '@/components/algorithm-seo/config';
 import { PERSON_SCHEMA, SITE_URL } from '@/utils/constants';
 import createEmotionCache from '@/utils/client-cache';
 import dynamic from 'next/dynamic';
-import Head from 'next/head';
 import Script from 'next/script';
+import Head from 'next/head';
 
 const clientCache = createEmotionCache();
 const siteHostname = new URL(SITE_URL).hostname;
@@ -37,8 +37,7 @@ export default function App({
   emotionCache = clientCache,
 }) {
   const [state, setState] = useState(initialState);
-  const router = useRouter();
-  const { pathname, asPath } = router;
+  const { pathname, asPath } = useRouter();
   const cleanPath = asPath.split('?')[0].split('#')[0];
   const canonicalUrl = SITE_URL + (cleanPath === '/' ? '' : cleanPath);
 

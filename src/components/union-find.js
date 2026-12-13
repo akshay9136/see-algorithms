@@ -15,7 +15,7 @@ function UnionFind({ size, scope }) {
       ref={scope}
       position="relative"
       component={Paper}
-      sx={{ py: 2, borderRadius: 2 }}
+      sx={{ pt: 2, borderRadius: 2 }}
     >
       <Typography variant="h6" textAlign="center">
         Union-Find
@@ -30,7 +30,7 @@ function UnionFind({ size, scope }) {
           key={i}
           index={i}
           value={charAt(65 + i)}
-          animate={{ x: i * 66 + 24, y: 32 }}
+          animate={{ x: i * 66 + 24, y: 22 }}
           style={{ scale: 0.9, margin: 0 }}
         />
       ))}

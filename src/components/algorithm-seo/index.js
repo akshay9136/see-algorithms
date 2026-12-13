@@ -17,7 +17,6 @@ const AlgorithmSEO = () => {
   const seoConfig = {
     title,
     description,
-    canonical: url,
     openGraph: { title, description, url, type: 'article' },
     additionalMetaTags: [
       { name: 'article:section', content: category },

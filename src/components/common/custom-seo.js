@@ -40,7 +40,6 @@ function CustomSeo(props) {
   const config = {
     title: title + ' - See Algorithms',
     description,
-    canonical: url,
     openGraph: { url, title, description },
   };
 
