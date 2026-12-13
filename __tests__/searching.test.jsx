@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Colors } from '@/common/constants';
 import { SearchInput } from '@/components/common';
 import App from '../mocks/context';
+import CompareSearching from '@/pages/articles/compare-searching';
 import LinearSearch from '@/pages/searching/LinearSearch';
 import BinarySearch from '@/pages/searching/BinarySearch';
 import JumpSearch from '@/pages/searching/JumpSearch';
@@ -94,6 +95,78 @@ describe.each(algorithms)('%s visualization', (_name, Component) => {
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
     },
   );
+});
+
+describe('Compare Searching Algorithms', () => {
+  function renderComparison() {
+    return render(
+      <>
+        <audio id="popSound" />
+        <audio id="swapSound" />
+        <App Component={CompareSearching} />
+      </>,
+    );
+  }
+
+  beforeEach(() => {
+    jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test('shares the current array and target with newly selected searches', async () => {
+    const { container } = renderComparison();
+    const rows = () => container.querySelectorAll('.searching');
+    expect(rows()).toHaveLength(2);
+    expect(readNumbers(rows()[0])).toHaveLength(12);
+    await selectSize(8);
+    const values = readNumbers(rows()[0]);
+    const target = screen.getByLabelText(/target/i).value;
+    for (const [name] of algorithms.slice(2)) {
+      fireEvent.click(screen.getByRole('checkbox', { name }));
+    }
+    expect(screen.getByLabelText(/target/i)).toHaveValue(target);
+    expect(rows()).toHaveLength(6);
+    for (const row of rows()) expect(readNumbers(row)).toEqual(values);
+
+    await runWithTarget(values[5]);
+    for (const row of rows()) {
+      expect(row.querySelectorAll('.numbox')[5].style.backgroundColor).toBe(
+        Colors.sorted,
+      );
+    }
+  });
+
+  test('locks the selection on replay and clears matches for a missing target', async () => {
+    const { container } = renderComparison();
+    const first = readNumbers(container)[0];
+    await runWithTarget(first);
+    fireEvent.change(screen.getByLabelText(/target/i), {
+      target: { value: '100' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('checkbox', { name: 'Binary Search' })).toBeDisabled();
+    await screen.findByTestId('PlayArrowIcon');
+    for (const box of container.querySelectorAll('.numbox')) {
+      expect(box.style.backgroundColor).toBe(Colors.skipped);
+    }
+  });
+
+  test('keeps one selection and locks the comparison until refresh', () => {
+    const { container } = renderComparison();
+    const linear = screen.getByRole('checkbox', { name: 'Linear Search' });
+    const binary = screen.getByRole('checkbox', { name: 'Binary Search' });
+    fireEvent.click(binary);
+    expect(linear).toBeDisabled();
+    fireEvent.click(binary);
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(binary).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(binary).toBeEnabled();
+    const rows = container.querySelectorAll('.searching');
+    expect(readNumbers(rows[0])).toEqual(readNumbers(rows[1]));
+  });
 });
 
 describe('Searching input and playback controls', () => {

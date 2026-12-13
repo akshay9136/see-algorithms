@@ -9,12 +9,12 @@ const POINTER_COLORS = {
 };
 
 export const Numbox = memo(function Numbox(props) {
-  const { index, value, ...rest } = props;
+  const { index, value, idPrefix = 'box', ...rest } = props;
   return (
     <motion.div
       className={styles.numbox}
       animate={{ x: index * 60 }}
-      id={`box${index}`}
+      id={`${idPrefix}${index}`}
       {...rest}
     >
       {value}
@@ -38,7 +38,7 @@ export const Numkey = memo(function Numkey(props) {
   );
 });
 
-function Numbers({ numbers, pointers = {}, showIndices = true }) {
+function Numbers({ numbers, pointers = {}, showIndices = true, idPrefix }) {
   if (!numbers?.length) return null;
 
   return (
@@ -78,7 +78,7 @@ function Numbers({ numbers, pointers = {}, showIndices = true }) {
       {/* Array value boxes */}
       <Box position="relative" height={40} mt={1}>
         {numbers.map((num, i) => (
-          <Numbox key={i} index={i} value={num} />
+          <Numbox key={i} index={i} value={num} idPrefix={idPrefix} />
         ))}
       </Box>
 

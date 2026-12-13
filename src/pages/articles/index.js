@@ -20,6 +20,7 @@ import Link from 'next/link';
 const tabs = [
   'All Articles',
   'Sorting',
+  'Searching',
   'Graph',
   'Data Structures',
   'Advanced Trees',

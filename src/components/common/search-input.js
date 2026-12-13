@@ -27,7 +27,7 @@ function SearchInput(props) {
   const inputDirty = useRef(false);
   const sizeLabelId = useId();
   const targetInputId = useId();
-  const { sizes = DEFAULT_SIZES } = props;
+  const { sizes = DEFAULT_SIZES, onRunningChange } = props;
   const {
     selectHandlers = [props.onSelect],
     startHandlers = [props.onStart],
@@ -52,6 +52,8 @@ function SearchInput(props) {
     useAlgoPlayback({
       startHandlers,
       resetHandlers,
+      // Search rows stay in place, so replay can lock the inputs immediately.
+      restartDelay: 0,
       scaleDelay: props.scaleDelay,
       inputArgs: [numbers, target],
       validate,
@@ -64,11 +66,14 @@ function SearchInput(props) {
   const size = numbers.length || '';
   const isRunning = status === 1 || status === -1;
 
+  useEffect(() => {
+    onRunningChange?.(isRunning);
+  }, [isRunning, onRunningChange]);
+
   const setValues = (values) => {
     setNumbers(values);
     setTarget(values[Math.floor(Math.random() * values.length)]);
     selectHandlers.forEach((select) => select?.(values));
-    sound('pop');
   };
 
   useEffect(() => {
@@ -81,6 +86,7 @@ function SearchInput(props) {
     if (!nextSize) return;
     cancelPlayback();
     setValues(generateNumbers(nextSize));
+    sound('pop');
     trackEvent('input_modified', { action: 'select' });
   };
 
@@ -171,7 +177,10 @@ function SearchInput(props) {
           <NavigateNext />
         </Button>
         <IconButton
-          onClick={handleReset}
+          onClick={() => {
+            handleReset();
+            sound('pop');
+          }}
           color="primary"
           title="Refresh"
           aria-label="Refresh"

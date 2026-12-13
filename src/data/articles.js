@@ -1,5 +1,13 @@
 export const articles = [
   {
+    id: 'compare-searching',
+    title: 'Compare Searching Algorithms',
+    summary:
+      'Compare how six search algorithms look for the same target in a sorted array, step by step.',
+    category: 'Searching',
+    date: '2026-12-13',
+  },
+  {
     id: 'splay-tree-rotations',
     title: 'Splay Tree Rotations Explained',
     summary:

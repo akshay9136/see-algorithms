@@ -6,6 +6,7 @@ import { sleep } from '@/common/utils';
 export default function useAlgoPlayback({
   startHandlers,
   resetHandlers,
+  restartDelay = 500,
   scaleDelay,
   inputArgs,
   validate,
@@ -59,7 +60,8 @@ export default function useAlgoPlayback({
       case 2:
         if (validate && !validate()) return;
         resetHandlers.forEach((reset) => reset?.(false));
-        sleep(500).then(restart);
+        if (restartDelay) sleep(restartDelay).then(restart);
+        else restart();
         break;
       default:
         runRef.current?.control('resume');
