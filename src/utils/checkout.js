@@ -41,7 +41,10 @@ export function beginCheckout(plan, currency) {
     currency,
     value: currency === 'USD' ? plan.usd : plan.inr,
     plan_id: plan.id,
-    credits: plan.credits,
+    ...(plan.credits != null ? { credits: plan.credits } : {}),
+    ...(plan.duration != null
+      ? { duration_days: plan.duration, product_type: 'ad_free' }
+      : { product_type: 'credits' }),
     payment_method: currency === 'USD' ? 'paypal' : 'cashfree',
   };
 
@@ -55,4 +58,59 @@ export function beginCheckout(plan, currency) {
     trackFailed: (reason) =>
       trackEvent('checkout_failed', { ...checkoutParams, reason }),
   };
+}
+
+// Shared client-side PayPal (USD) and Cashfree (INR) checkout executor.
+export async function executeCheckout({ plan, currency, onResult, onError }) {
+  const { saveForReturn, trackProgress, trackPurchase, trackFailed } =
+    beginCheckout(plan, currency);
+
+  try {
+    if (currency === 'USD') {
+      const response = await fetch('/api/payments/paypal/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId: plan.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to start PayPal checkout.');
+      }
+      saveForReturn();
+      trackProgress();
+      window.location.assign(result.approvalUrl);
+      return;
+    }
+
+    const orderRes = await fetch(
+      `/api/payments/cashfree/create-order?planId=${plan.id}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' } },
+    );
+
+    if (!orderRes.ok) {
+      const error = await orderRes.text();
+      throw new Error(error || 'Failed to create order');
+    }
+
+    const { orderId, paymentSessionId } = await orderRes.json();
+    const cashfree = await window.Cashfree({
+      mode: process.env.NODE_ENV === 'production' ? 'production' : 'sandbox',
+    });
+    trackProgress();
+    await cashfree.checkout({ paymentSessionId, redirectTarget: '_modal' });
+
+    const verifyRes = await fetch('/api/payments/cashfree/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId }),
+    });
+    const status = await verifyRes.text();
+    if (status === 'SUCCESS') trackPurchase();
+    if (status === 'FAILED') trackFailed('payment_declined');
+
+    onResult(status);
+  } catch (err) {
+    trackFailed('api_error');
+    onError(err);
+  }
 }

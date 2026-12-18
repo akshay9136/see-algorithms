@@ -4,7 +4,7 @@ import '@/styles/animation.css';
 import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { getTheme, nunito, robotoMono } from '@/styles/theme';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { useRouter } from 'next/router';
 import { Analytics } from '@vercel/analytics/next';
@@ -19,6 +19,7 @@ import Toast from '@/components/toast';
 import { defaultSeoConfig } from '@/components/algorithm-seo/config';
 import { PERSON_SCHEMA, SITE_URL } from '@/utils/constants';
 import createEmotionCache from '@/utils/client-cache';
+import useAdFree from '@/hooks/useAdFree';
 import dynamic from 'next/dynamic';
 import Script from 'next/script';
 import Head from 'next/head';
@@ -31,11 +32,7 @@ const SignInDialog = dynamic(() => import('@/components/sign-in-dialog'), {
   ssr: false,
 });
 
-export default function App({
-  Component,
-  pageProps: { session, ...pageProps },
-  emotionCache = clientCache,
-}) {
+function AppShell({ Component, pageProps }) {
   const [state, setState] = useState(initialState);
   const { pathname, asPath } = useRouter();
   const cleanPath = asPath.split('?')[0].split('#')[0];
@@ -47,15 +44,23 @@ export default function App({
     () => false,
   );
 
-  const setContext = (slice) => {
+  const setContext = useCallback((slice) => {
     setState((prev) => ({ ...prev, ...slice }));
-  };
+  }, []);
 
+  const { isAdFree, isLoading: adFreeLoading } = useAdFree();
   const [darkMode, toggleDarkMode] = useDarkMode();
 
   const context = useMemo(
-    () => ({ ...state, darkMode, toggleDarkMode, setContext }),
-    [state, darkMode, toggleDarkMode],
+    () => ({
+      ...state,
+      adsReady: isAdFree ? false : state.adsReady,
+      isAdFree,
+      darkMode,
+      toggleDarkMode,
+      setContext,
+    }),
+    [state, isAdFree, darkMode, toggleDarkMode, setContext],
   );
 
   const theme = useMemo(() => getTheme(darkMode), [darkMode]);
@@ -90,52 +95,70 @@ export default function App({
   };
 
   const isEmbed = pathname.includes('/embed/');
-  const loadAdScript = pathname !== '/404' && !isEmbed && onPublicHost;
+  const loadAdScript =
+    onPublicHost &&
+    pathname !== '/404' &&
+    !isEmbed &&
+    !adFreeLoading &&
+    !isAdFree;
+
   const { openGraph } = defaultSeoConfig;
 
   return (
+    <>
+      <Head>
+        <style>{`:root{ --font-mono: ${robotoMono.style.fontFamily}; } body{ font-family: ${nunito.style.fontFamily}; }`}</style>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+      </Head>
+
+      <DefaultSeo
+        {...defaultSeoConfig}
+        canonical={canonicalUrl}
+        openGraph={{ ...openGraph, url: canonicalUrl }}
+      />
+      {loadAdScript && (
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7905328601622622"
+          crossOrigin="anonymous"
+          strategy="lazyOnload"
+          onReady={() => setContext({ adsReady: true })}
+        />
+      )}
+      <Analytics />
+      <GoogleAnalytics />
+      {!isEmbed && <CookieConsent />}
+
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AppContext.Provider value={context}>
+          {Component.noLayout ? (
+            <Component {...pageProps} />
+          ) : (
+            <Layout>
+              <Component {...pageProps} />
+            </Layout>
+          )}
+          <Toast />
+          {state.signInOpen && <SignInDialog />}
+        </AppContext.Provider>
+      </ThemeProvider>
+    </>
+  );
+}
+
+export default function App({
+  Component,
+  pageProps: { session, ...pageProps },
+  emotionCache = clientCache,
+}) {
+  return (
     <CacheProvider value={emotionCache}>
       <SessionProvider session={session}>
-        <Head>
-          <style>{`:root{ --font-mono: ${robotoMono.style.fontFamily}; } body{ font-family: ${nunito.style.fontFamily}; }`}</style>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-          />
-        </Head>
-
-        <DefaultSeo
-          {...defaultSeoConfig}
-          canonical={canonicalUrl}
-          openGraph={{ ...openGraph, url: canonicalUrl }}
-        />
-        {loadAdScript && (
-          <Script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7905328601622622"
-            crossOrigin="anonymous"
-            strategy="lazyOnload"
-            onReady={() => setContext({ adsReady: true })}
-          />
-        )}
-        <Analytics />
-        <GoogleAnalytics />
-        {!isEmbed && <CookieConsent />}
-
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
-          <AppContext.Provider value={context}>
-            {Component.noLayout ? (
-              <Component {...pageProps} />
-            ) : (
-              <Layout>
-                <Component {...pageProps} />
-              </Layout>
-            )}
-            <Toast />
-            {state.signInOpen && <SignInDialog />}
-          </AppContext.Provider>
-        </ThemeProvider>
+        <AppShell Component={Component} pageProps={pageProps} />
       </SessionProvider>
     </CacheProvider>
   );

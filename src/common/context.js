@@ -7,6 +7,7 @@ export const initialState = {
     callbackUrl: '/',
     darkMode: false,
     adsReady: false,
+    isAdFree: false,
 };
 
 const AppContext = createContext({

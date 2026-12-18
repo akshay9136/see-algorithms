@@ -13,6 +13,7 @@ import useLoadingSteps from './useLoadingSteps';
 import useUndoRedo from './useUndoRedo';
 import useSavedData from './useSavedData';
 import useCredits from './useCredits';
+import useAdFree from './useAdFree';
 import useDialog from './useDialog';
 
 export {
@@ -31,5 +32,6 @@ export {
     useUndoRedo,
     useSavedData,
     useCredits,
+    useAdFree,
     useDialog,
 }

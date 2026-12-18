@@ -1,8 +1,8 @@
 import db from '@/utils/firebase-utils';
 import compose from 'ramda/src/compose';
 import { withMethod, withAuth, withRequestBody } from '@/utils/middlewares';
+import { computeAdFreeUntil, getPlanById } from '@/utils/ad-free';
 import { FieldValue } from 'firebase-admin/firestore';
-import { PRICING_PLANS } from '@/utils/constants';
 import { baseUrlPg } from '@/common/utils';
 
 /**
@@ -18,7 +18,14 @@ async function handler(req, res, user) {
     return res.status(404).send('Order not found');
   }
   const orderData = snapshot.data();
-  // Guard against double-crediting if already processed
+  const isOwner = orderData.userId
+    ? orderData.userId === user.userId
+    : orderData.email === user.email;
+
+  if (!isOwner) {
+    return res.status(403).send('Forbidden');
+  }
+  // Guard against double-fulfillment if already processed
   if (orderData.status !== 'PENDING') {
     return res.status(200).send(orderData.status);
   }
@@ -36,22 +43,55 @@ async function handler(req, res, user) {
 
     const data = await response.json();
     const payment = Array.isArray(data) ? data[0] : data;
-    const status = payment?.payment_status;
+    const status = payment?.payment_status || 'PENDING';
 
     if (!response.ok) {
       console.error('Cashfree verification error', data);
       return res.status(500).send('Cashfree verification failed');
     }
 
-    if (status === 'SUCCESS') {
-      const plan = PRICING_PLANS.find(p => p.id === orderData.planId);
-      const userRef = db.collection('users').doc(user.userId);
-      await userRef.update({
-        credits: FieldValue.increment(plan.credits),
-      });
+    if (status === 'PENDING') {
+      return res.status(200).send('PENDING');
     }
-    await orderRef.update({ status, verifiedAt: new Date().toISOString() });
-    res.status(200).send(status);
+
+    const verifiedStatus = await db.runTransaction(async (transaction) => {
+      const latestSnap = await transaction.get(orderRef);
+      if (!latestSnap.exists) return null;
+
+      const latestOrder = latestSnap.data();
+      if (latestOrder.status !== 'PENDING') return latestOrder.status;
+
+      if (status === 'SUCCESS') {
+        const plan = getPlanById(latestOrder.planId);
+        if (!plan) throw new Error(`Unknown plan: ${latestOrder.planId}`);
+
+        const userRef = db.collection('users').doc(user.userId);
+
+        if (plan.product === 'ad_free') {
+          const userSnap = await transaction.get(userRef);
+          const adFreeUntil = computeAdFreeUntil(
+            userSnap.data()?.adFreeUntil,
+            plan.duration,
+          );
+          transaction.update(userRef, { adFreeUntil });
+        } else {
+          transaction.update(userRef, {
+            credits: FieldValue.increment(plan.credits),
+          });
+        }
+      }
+
+      transaction.update(orderRef, {
+        status,
+        verifiedAt: new Date().toISOString(),
+      });
+      return status;
+    });
+
+    if (!verifiedStatus) {
+      return res.status(404).send('Order not found');
+    }
+    res.status(200).send(verifiedStatus);
   } catch (err) {
     console.error('Verify payment exception !!', err.message);
     res.status(500).send('Internal server error');

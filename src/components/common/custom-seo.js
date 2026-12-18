@@ -28,11 +28,21 @@ const pages = {
     description:
       'Refund Policy for See Algorithms - Learn about our refund eligibility, process, and timeline.',
   },
+  'buy-credits': {
+    title: 'Buy Credits',
+    description:
+      'Get credits to unlock AI-powered algorithm explanations and interactive features on See Algorithms.',
+  },
+  'remove-ads': {
+    title: 'Remove Ads',
+    description:
+      'Enjoy distraction-free algorithm learning with uninterrupted visualizations on See Algorithms.',
+  },
 };
 
 function CustomSeo(props) {
   const router = useRouter();
-  const { pathname, asPath } = router;
+  const { pathname = '', asPath = '' } = router || {};
   const { title, description } = pages[pathname.slice(1)] || props;
 
   const cleanPath = asPath.split('?')[0].split('#')[0];

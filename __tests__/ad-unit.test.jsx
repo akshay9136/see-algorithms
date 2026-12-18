@@ -2,8 +2,12 @@ import { act, render } from '@testing-library/react';
 import { AdUnit } from '../src/components/common';
 import AppContext from '../src/common/context';
 
-const renderAd = (ad, adsReady = true) =>
-  render(<AppContext.Provider value={{ adsReady }}>{ad}</AppContext.Provider>);
+const renderAd = (ad, adsReady = true, isAdFree = false) =>
+  render(
+    <AppContext.Provider value={{ adsReady, isAdFree }}>
+      {ad}
+    </AppContext.Provider>,
+  );
 
 describe('AdUnit Component', () => {
   let width, observers, originalResize;
@@ -88,6 +92,13 @@ describe('AdUnit Component', () => {
     container.querySelector('ins').setAttribute('data-ad-status', 'done');
     width = 300;
     act(() => observers[0].callback());
+    expect(window.adsbygoogle.push).not.toHaveBeenCalled();
+  });
+
+  test('renders nothing and does not initialize ads when user is ad-free', () => {
+    width = 300;
+    const { container } = renderAd(<AdUnit />, true, true);
+    expect(container.querySelector('ins')).toBeNull();
     expect(window.adsbygoogle.push).not.toHaveBeenCalled();
   });
 });

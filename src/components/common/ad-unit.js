@@ -3,13 +3,13 @@ import { useContext, useEffect, useRef } from 'react';
 import AppContext from '@/common/context';
 
 function AdUnit({ format = 'auto', fullWidth = 'false', sx }) {
-  const { adsReady } = useContext(AppContext);
+  const { adsReady, isAdFree } = useContext(AppContext);
   const initialized = useRef(false);
   const adRef = useRef(null);
 
   useEffect(() => {
     const ad = adRef.current;
-    if (!adsReady || !ad || initialized.current) return;
+    if (!adsReady || isAdFree || !ad || initialized.current) return;
 
     const initialize = () => {
       // Hidden or still-settling layouts cannot size a responsive ad yet.
@@ -34,7 +34,9 @@ function AdUnit({ format = 'auto', fullWidth = 'false', sx }) {
     initialize();
 
     return () => observer.disconnect();
-  }, [adsReady]);
+  }, [adsReady, isAdFree]);
+
+  if (isAdFree) return null;
 
   return (
     <Box sx={sx} width="100%" minWidth="160px">

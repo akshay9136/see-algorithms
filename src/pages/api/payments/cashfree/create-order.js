@@ -1,7 +1,7 @@
 import db from '@/utils/firebase-utils';
 import compose from 'ramda/src/compose';
 import { withMethod, withAuth, withQueryParams } from '@/utils/middlewares';
-import { PRICING_PLANS } from '@/utils/constants';
+import { getPlanById } from '@/utils/ad-free';
 import { baseUrlPg } from '@/common/utils';
 
 /**
@@ -22,7 +22,7 @@ function getPhoneNumber(orderId) {
 async function handler(req, res, user) {
   const { planId } = req.query;
 
-  const plan = PRICING_PLANS.find((plan) => plan.id === planId);
+  const plan = getPlanById(planId);
   if (!plan) return res.status(400).send('Invalid plan');
 
   const docRef = db.collection('cashfreeOrders').doc();
@@ -63,8 +63,10 @@ async function handler(req, res, user) {
 
     // Store a pending order record for later verification
     await docRef.set({
+      userId: user.userId,
       email: user.email,
       planId,
+      product: plan.product,
       amount: plan.inr,
       status: 'PENDING',
       createdAt: new Date().toISOString(),

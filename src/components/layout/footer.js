@@ -57,7 +57,7 @@ export default memo(function Footer() {
           Terms of Service
         </Link>
 
-        {pathname === '/buy-credits' && (
+        {['/buy-credits', '/remove-ads'].includes(pathname) && (
           <Link variant="body2" component={NextLink} href="/refund-policy">
             Refund Policy
           </Link>

@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { beginCheckout, trackPaypalReturn } from '@/utils/checkout';
+import { executeCheckout, trackPaypalReturn } from '@/utils/checkout';
+import { handlePaypalReturn } from '@/utils/paypal-return';
 import { useCredits, useDialog } from '@/hooks';
 import { useSession } from 'next-auth/react';
 import {
@@ -17,11 +18,7 @@ import {
   ToggleButton,
 } from '@mui/material';
 import { AutoAwesomeOutlined } from '@mui/icons-material';
-import { getServerSession } from 'next-auth/next';
 import { PRICING_PLANS } from '@/utils/constants';
-import { validOrderId } from '@/utils/paypal';
-import { capturePaypalOrder } from '@/utils/paypal-orders';
-import { authOptions } from './api/auth/[...nextauth]';
 import AppContext from '@/common/context';
 import Script from 'next/script';
 
@@ -77,31 +74,7 @@ const paymentDialogs = {
 // A return URL only triggers verification; credits come from the server's
 // authenticated capture and Firestore transaction, never the query parameters.
 export async function getServerSideProps({ req, res, query }) {
-  res.setHeader('Cache-Control', 'private, no-store');
-  if (query.paypal === 'cancelled')
-    return { props: { paymentStatus: 'CANCELLED' } };
-
-  if (query.paypal !== 'approved') return { props: {} };
-  if (!validOrderId(query.orderId))
-    return { props: { paymentStatus: 'ERROR' } };
-
-  const session = await getServerSession(req, res, authOptions);
-  if (!session?.user) {
-    return {
-      props: {
-        paymentStatus: 'SIGN_IN_REQUIRED',
-        returnUrl: `/buy-credits?paypal=approved&orderId=${encodeURIComponent(query.orderId)}`,
-      },
-    };
-  }
-
-  try {
-    const userId = `${session.user.provider}_${session.user.id}`;
-    const paymentStatus = await capturePaypalOrder(query.orderId, userId);
-    return { props: { paymentStatus } };
-  } catch (err) {
-    return { props: { paymentStatus: 'ERROR' } };
-  }
+  return handlePaypalReturn({ req, res, query, returnPath: '/buy-credits' });
 }
 
 export default function BuyCredits({ paymentStatus, returnUrl }) {
@@ -134,65 +107,19 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
       return;
     }
     setLoadingId(plan.id);
-    const { saveForReturn, trackProgress, trackPurchase, trackFailed } =
-      beginCheckout(plan, currency);
-
-    try {
-      if (currency === 'USD') {
-        const response = await fetch('/api/payments/paypal/create-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ planId: plan.id }),
+    await executeCheckout({
+      plan,
+      currency,
+      onResult: handleResult,
+      onError: (err) => {
+        showDialog({
+          title: 'API Error',
+          message: err.message || 'Something went wrong. Please try again.',
+          variant: 'error',
         });
-        const result = await response.json();
-        if (!response.ok) {
-          throw new Error(result.error || 'Unable to start PayPal checkout.');
-        }
-        saveForReturn();
-        trackProgress();
-        window.location.assign(result.approvalUrl);
-        return;
-      }
-
-      const orderRes = await fetch(
-        `/api/payments/cashfree/create-order?planId=${plan.id}`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' } },
-      );
-
-      if (!orderRes.ok) {
-        const error = await orderRes.text();
-        throw new Error(error || 'Failed to create order');
-      }
-
-      const { orderId, paymentSessionId } = await orderRes.json();
-      const cashfree = await window.Cashfree({
-        mode: process.env.NODE_ENV === 'production' ? 'production' : 'sandbox',
-      });
-      trackProgress();
-      // Open checkout UI in modal
-      await cashfree.checkout({ paymentSessionId, redirectTarget: '_modal' });
-
-      // Verify payment status
-      const verifyRes = await fetch('/api/payments/cashfree/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId }),
-      });
-      const status = await verifyRes.text();
-      if (status === 'SUCCESS') trackPurchase();
-      if (status === 'FAILED') trackFailed('payment_declined');
-
-      handleResult(status);
-    } catch (err) {
-      trackFailed('api_error');
-      showDialog({
-        title: 'API Error',
-        message: err.message || 'Something went wrong. Please try again.',
-        variant: 'error',
-      });
-    } finally {
-      setLoadingId(null);
-    }
+      },
+    });
+    setLoadingId(null);
   };
 
   const paymentAlert = paymentDialogs[paymentStatus];
@@ -245,6 +172,7 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
       <Box sx={styles.introBox}>
         <Typography
           variant="h6"
+          component="h2"
           fontWeight="bold"
           color="primary"
           gutterBottom
@@ -273,9 +201,7 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
         <ToggleButtonGroup
           exclusive
           value={currency}
-          onChange={(_e, value) => {
-            if (value) setCurrency(value);
-          }}
+          onChange={(_e, value) => value && setCurrency(value)}
           aria-label="Currency"
           disabled={loadingId !== null}
         >
@@ -311,7 +237,7 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
                     <Chip
                       label="POPULAR"
                       color="secondary"
-                      sx={{ fontWeight: 'bold', lineHeight: 1, height: 24 }}
+                      sx={{ fontWeight: 'bold', height: 28, pt: '1px' }}
                     />
                   )}
                 </Box>

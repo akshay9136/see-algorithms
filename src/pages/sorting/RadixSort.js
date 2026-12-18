@@ -42,10 +42,9 @@ export default function RadixSort() {
 
       <Box display="flex" flexWrap="wrap" gap={3}>
         <Stack spacing={2} pb={1}>
-          <Typography variant="h6" component="h2">
-            Pseudocode
-          </Typography>
-          {pseudocode}
+          <Section title="Pseudocode" variant="h6">
+            {pseudocode}
+          </Section>
         </Stack>
         {xldown && <AdUnit sx={{ maxWidth: 200 }} />}
         <Stack spacing={1.5} flex={1}>

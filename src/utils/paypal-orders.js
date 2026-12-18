@@ -1,22 +1,24 @@
 import db from '@/utils/firebase-utils';
 import { FieldValue } from 'firebase-admin/firestore';
-import { PRICING_PLANS, SITE_URL } from '@/utils/constants';
+import { computeAdFreeUntil, getPlanById } from '@/utils/ad-free';
 import {
   paymentError,
   paypalConfig,
   paypalRequest,
   validOrderId,
 } from '@/utils/paypal';
+import { SITE_URL } from '@/utils/constants';
 
 export async function createPaypalOrder(planId, userId) {
   const config = paypalConfig();
-  const plan = PRICING_PLANS.find((item) => item.id === planId);
+  const plan = getPlanById(planId);
   if (!plan) throw paymentError('Invalid plan.');
 
-  const ref = db.collection('paypalOrders').doc();
+  const isAdFree = plan.product === 'ad_free';
   const amount = plan.usd.toFixed(2);
+  const ref = db.collection('paypalOrders').doc();
   const returnUrl = new URL(
-    '/buy-credits',
+    isAdFree ? '/remove-ads' : '/buy-credits',
     process.env.PAYPAL_RETURN_BASE_URL || SITE_URL,
   );
   returnUrl.searchParams.set('paypal', 'approved');
@@ -26,13 +28,20 @@ export async function createPaypalOrder(planId, userId) {
   await ref.set({
     userId,
     planId,
-    credits: plan.credits,
+    product: plan.product,
+    ...(isAdFree
+      ? { duration: plan.duration }
+      : { credits: plan.credits }),
     amount,
     currency: 'USD',
     merchantId: config.merchantId,
     status: 'PENDING',
     createdAt: new Date().toISOString(),
   });
+  const description = isAdFree
+    ? `See Algorithms — ${plan.label}`
+    : `See Algorithms — ${plan.credits} AI Credits`;
+
   const order = await paypalRequest('/v2/checkout/orders', {
     method: 'POST',
     requestId: `create-${ref.id}`,
@@ -41,7 +50,7 @@ export async function createPaypalOrder(planId, userId) {
       purchase_units: [
         {
           custom_id: ref.id,
-          description: `See Algorithms — ${plan.credits} AI Credits`,
+          description,
           payee: { merchant_id: config.merchantId },
           amount: { currency_code: 'USD', value: amount },
         },
@@ -58,7 +67,9 @@ export async function createPaypalOrder(planId, userId) {
       },
     },
   });
-  if (!order.id) throw paymentError('PayPal did not create an order.', 502);
+  if (!order.id) {
+    throw paymentError('PayPal did not create an order.', 502);
+  }
   await ref.update({ paypalOrderId: order.id });
 
   const approvalLink = order.links?.find(
@@ -114,14 +125,34 @@ export async function fulfillPaypalOrder(order) {
     ) {
       throw paymentError('PayPal capture details do not match.');
     }
-    transaction.update(db.collection('users').doc(stored.userId), {
-      credits: FieldValue.increment(stored.credits),
-    });
-    transaction.update(ref, {
-      status: 'SUCCESS',
-      captureId: capture.id,
-      creditedAt: new Date().toISOString(),
-    });
+    const userRef = db.collection('users').doc(stored.userId);
+    if (stored.product === 'ad_free') {
+      const duration =
+        stored.duration ?? getPlanById(stored.planId)?.duration;
+      if (!Number.isFinite(duration) || duration <= 0) {
+        throw paymentError('Invalid ad-free plan duration.');
+      }
+      const userSnap = await transaction.get(userRef);
+      const adFreeUntil = computeAdFreeUntil(
+        userSnap.exists ? userSnap.data()?.adFreeUntil : null,
+        duration,
+      );
+      transaction.update(userRef, { adFreeUntil });
+      transaction.update(ref, {
+        status: 'SUCCESS',
+        captureId: capture.id,
+        fulfilledAt: new Date().toISOString(),
+      });
+    } else {
+      transaction.update(userRef, {
+        credits: FieldValue.increment(stored.credits),
+      });
+      transaction.update(ref, {
+        status: 'SUCCESS',
+        captureId: capture.id,
+        creditedAt: new Date().toISOString(),
+      });
+    }
     return 'SUCCESS';
   });
 }

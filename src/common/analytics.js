@@ -1,7 +1,15 @@
 // Only bounded, explicitly permitted fields can reach Google Analytics.
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-CG2WRZ9YET';
 
-const checkoutFields = ['currency', 'value', 'plan_id', 'credits', 'payment_method'];
+const checkoutFields = [
+  'currency',
+  'value',
+  'plan_id',
+  'credits',
+  'duration',
+  'product_type',
+  'payment_method',
+];
 
 const fields = {
   visualization_start: [],

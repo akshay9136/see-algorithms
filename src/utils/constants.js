@@ -25,6 +25,34 @@ export const PRICING_PLANS = [
   { id: 'premium', usd: 8.99, inr: 499, credits: 400, name: 'Premium' },
 ];
 
+export const AD_FREE_PLANS = [
+  {
+    id: 'adfree-30d',
+    name: '30 Days',
+    duration: 30,
+    label: '30 days of ad-free access',
+    usd: 2.99,
+    inr: 199,
+  },
+  {
+    id: 'adfree-6m',
+    name: '6 Months',
+    duration: 180,
+    label: '6 months of ad-free access',
+    usd: 14.99,
+    inr: 899,
+    recommended: true,
+  },
+  {
+    id: 'adfree-1y',
+    name: 'Annual',
+    duration: 365,
+    label: '1 year of ad-free access',
+    usd: 24.99,
+    inr: 1499,
+  },
+];
+
 export const INITIAL_CREDITS = 50;
 
 export const SITE_AUTHOR = {
