@@ -262,6 +262,7 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
                 <Button
                   fullWidth
                   variant="contained"
+                  size="large"
                   onClick={() => handlePurchase(plan)}
                   disabled={loadingId !== null}
                 >

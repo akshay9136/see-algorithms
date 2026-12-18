@@ -23,6 +23,7 @@ export default function useAdFree() {
     isAdFree,
     adFreeUntil,
     isLoading: !resolved,
+    error,
     fetchAdFree: mutate,
   };
 }

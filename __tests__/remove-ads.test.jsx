@@ -10,7 +10,9 @@ import { AD_FREE_PLANS } from '@/utils/constants';
 import { capturePaypalOrder } from '@/utils/paypal-orders';
 import { getServerSession } from 'next-auth/next';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
 import { useAdFree } from '@/hooks';
+import AppContext from '@/common/context';
 
 jest.mock('next-auth/next', () => ({ getServerSession: jest.fn() }));
 jest.mock('next-auth/react', () => ({
@@ -36,7 +38,8 @@ beforeEach(() => {
   global.fetch = jest.fn();
   context = { req: {}, res: { setHeader: jest.fn() }, query: {} };
   getServerSession.mockResolvedValue(session);
-  useSession.mockReturnValue({ data: session });
+  useSession.mockReturnValue({ data: session, status: 'authenticated' });
+  useRouter.mockReturnValue({ isReady: true, query: {} });
   const adFreeMock = {
     isAdFree: false,
     adFreeUntil: null,
@@ -50,13 +53,68 @@ afterEach(() => {
   global.fetch = originalFetch;
 });
 
+const withContext = (setContext, props) => (
+  <AppContext.Provider value={{ setContext }}>
+    <RemoveAds {...props} />
+  </AppContext.Provider>
+);
+
 describe('RemoveAds page', () => {
+  it('opens sign-in once when the footer link and signed-out session are ready', () => {
+    const setContext = jest.fn();
+    useRouter.mockReturnValue({ isReady: false, query: { signin: '1' } });
+    useSession.mockReturnValue({ data: null, status: 'unauthenticated' });
+    const { rerender } = render(withContext(setContext));
+    expect(setContext).not.toHaveBeenCalled();
+
+    useRouter.mockReturnValue({ isReady: true, query: { signin: '1' } });
+    useSession.mockReturnValue({ data: null, status: 'loading' });
+    rerender(withContext(setContext));
+    expect(setContext).not.toHaveBeenCalled();
+
+    useSession.mockReturnValue({ data: null, status: 'unauthenticated' });
+    rerender(withContext(setContext));
+    expect(setContext).toHaveBeenCalledWith({
+      signInOpen: true,
+      callbackUrl: '/remove-ads',
+    });
+
+    const updatedSetContext = jest.fn();
+    rerender(withContext(updatedSetContext));
+    expect(updatedSetContext).not.toHaveBeenCalled();
+  });
+
+  it('skips the footer sign-in dialog for signed-in visitors', () => {
+    const setContext = jest.fn();
+    useRouter.mockReturnValue({ isReady: true, query: { signin: '1' } });
+    render(withContext(setContext));
+    expect(setContext).not.toHaveBeenCalled();
+  });
+
+  it('keeps the payment return URL when PayPal needs sign-in', () => {
+    const setContext = jest.fn();
+    const returnUrl = '/remove-ads?paypal=approved&orderId=local123';
+    useRouter.mockReturnValue({ isReady: true, query: { signin: '1' } });
+    useSession.mockReturnValue({ data: null, status: 'unauthenticated' });
+    render(
+      withContext(setContext, {
+        paymentStatus: 'SIGN_IN_REQUIRED',
+        returnUrl,
+      }),
+    );
+    expect(setContext).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(setContext).toHaveBeenCalledWith({
+      signInOpen: true,
+      callbackUrl: returnUrl,
+    });
+  });
+
   it('renders 30 Days, 6 Months, and Annual plans and toggles INR/USD', () => {
     render(<RemoveAds />);
-
     expect(screen.getByText('30 Days')).toBeInTheDocument();
     expect(screen.getByText('6 Months')).toBeInTheDocument();
-    expect(screen.getByText('Annual')).toBeInTheDocument();
+    expect(screen.getByText('1 Year')).toBeInTheDocument();
     AD_FREE_PLANS.forEach((plan) => {
       expect(screen.getByText(`₹${plan.inr}`)).toBeInTheDocument();
     });
@@ -74,12 +132,9 @@ describe('RemoveAds page', () => {
       fetchAdFree: jest.fn(),
     });
     render(<RemoveAds />);
-
     expect(screen.getByText('Ad-Free Active')).toBeInTheDocument();
     expect(screen.getByText(/Expires Aug 20, 2027/)).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Extend Plan' })).toHaveLength(
-      3,
-    );
+    expect(screen.getAllByRole('button', { name: 'Extend Plan' })).toHaveLength(3);
   });
 
   it.each([
@@ -167,14 +222,11 @@ describe('RemoveAds page', () => {
       paymentSessionId: 'sess_123',
       redirectTarget: '_modal',
     });
-    expect(global.fetch).toHaveBeenCalledWith(
-      '/api/payments/cashfree/verify',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId: 'cf_123' }),
-      },
-    );
+    expect(global.fetch).toHaveBeenCalledWith('/api/payments/cashfree/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: 'cf_123' }),
+    });
     expect(fetchAdFree).toHaveBeenCalledTimes(1);
     delete window.Cashfree;
   });
@@ -184,7 +236,7 @@ describe('RemoveAds getServerSideProps', () => {
   it('preserves /remove-ads callback URL when session expired', async () => {
     getServerSession.mockResolvedValue(null);
 
-    context.query = { paypal: 'approved', orderId: 'local123' };
+    context.query = { paypal: 'approved', orderId: 'local123', signin: '1' };
     expect(await getServerSideProps(context)).toEqual({
       props: {
         paymentStatus: 'SIGN_IN_REQUIRED',

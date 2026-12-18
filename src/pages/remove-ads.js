@@ -1,7 +1,8 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { executeCheckout, trackPaypalReturn } from '@/utils/checkout';
 import { useAdFree, useDialog } from '@/hooks';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
 import {
   Alert,
   Box,
@@ -85,8 +86,22 @@ export default function RemoveAds({ paymentStatus, returnUrl }) {
   const [currency, setCurrency] = useState(paymentStatus ? 'USD' : 'INR');
   const { isAdFree, adFreeUntil, fetchAdFree } = useAdFree();
   const { dialog, showDialog } = useDialog();
-  const { data: session } = useSession();
+  const { data: session, status: authStatus } = useSession();
+  const { isReady, query } = useRouter();
   const { setContext } = useContext(AppContext);
+  const signInOpened = useRef(false);
+  const openSignIn = isReady && query.signin === '1' && !paymentStatus;
+
+  useEffect(() => {
+    if (!openSignIn) {
+      signInOpened.current = false;
+      return;
+    }
+    if (authStatus !== 'unauthenticated' || signInOpened.current) return;
+
+    signInOpened.current = true;
+    setContext({ signInOpen: true, callbackUrl: '/remove-ads' });
+  }, [openSignIn, authStatus, setContext]);
 
   const handleResult = useCallback(
     (status) => {
@@ -144,27 +159,15 @@ export default function RemoveAds({ paymentStatus, returnUrl }) {
           Enjoy distraction-free algorithm learning across the entire site.
         </Typography>
         {session && isAdFree && (
-          <Box
-            display="inline-flex"
-            alignItems="center"
-            gap={1.5}
-            mt={2}
-            px={2}
-            py={1}
-            borderRadius={2}
-            border={1}
-            borderColor="success.main"
-          >
+          <Box display="inline-flex" alignItems="center" gap={1.5} mt={2}>
             <Chip
               icon={<Verified fontSize="small" />}
               label="Ad-Free Active"
               color="success"
-              size="small"
-              sx={{ fontWeight: 'bold' }}
+              sx={{ fontWeight: 'bold', height: 28 }}
             />
             <Typography variant="body2" color="text.secondary">
-              Expires {formatAdFreeExp(adFreeUntil)} — purchasing a plan extends
-              your access.
+              Expires {formatAdFreeExp(adFreeUntil)}
             </Typography>
           </Box>
         )}
@@ -291,6 +294,7 @@ export default function RemoveAds({ paymentStatus, returnUrl }) {
               <Button
                 fullWidth
                 variant="contained"
+                size="large"
                 onClick={() => handlePurchase(plan)}
                 disabled={loadingId !== null}
               >

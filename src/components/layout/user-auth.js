@@ -10,6 +10,7 @@ import {
   Avatar,
   Button,
   Divider,
+  Stack,
 } from '@mui/material';
 import {
   Login,
@@ -85,24 +86,14 @@ export default function UserAuth() {
                 router.push('/remove-ads');
                 setAnchorEl(null);
               }}
-              sx={{
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: 0.5,
-              }}
             >
-              <Box display="flex" alignItems="center" gap={1}>
-                <Chip
-                  icon={<Verified fontSize="small" />}
-                  label="Ad-Free"
-                  color="success"
-                  size="small"
-                  sx={{ fontWeight: 'bold' }}
-                />
+              <Verified sx={{ mr: 1 }} color="success" />
+              <Box>
+                <Typography>Ad-Free</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Expires {formatAdFreeExp(adFreeUntil)}
+                </Typography>
               </Box>
-              <Typography variant="caption" color="text.secondary">
-                Expires {formatAdFreeExp(adFreeUntil)}
-              </Typography>
             </MenuItem>
           ) : (
             <MenuItem
