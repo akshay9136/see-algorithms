@@ -4,7 +4,13 @@ import '@/styles/animation.css';
 import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { getTheme, nunito, robotoMono } from '@/styles/theme';
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { useRouter } from 'next/router';
 import { Analytics } from '@vercel/analytics/next';
@@ -48,7 +54,11 @@ function AppShell({ Component, pageProps }) {
     setState((prev) => ({ ...prev, ...slice }));
   }, []);
 
-  const { isAdFree, isLoading: adFreeLoading } = useAdFree();
+  const {
+    isAdFree,
+    isLoading: adFreeLoading,
+    error: adFreeError,
+  } = useAdFree();
   const [darkMode, toggleDarkMode] = useDarkMode();
 
   const context = useMemo(
@@ -101,6 +111,32 @@ function AppShell({ Component, pageProps }) {
     !isEmbed &&
     !adFreeLoading &&
     !isAdFree;
+
+  const allowAdRecovery =
+    loadAdScript && pathname !== '/remove-ads' && !adFreeError;
+
+  useEffect(() => {
+    // The callback in _document reads the current eligibility when Google calls it.
+    window.seeAlgorithmsAdRecoveryAllowed = allowAdRecovery;
+    const scriptId = 'adsense-ad-blocking-recovery';
+    if (!allowAdRecovery || document.getElementById(scriptId)) return;
+
+    // Signal Funding Choices independently of either Google script loading.
+    if (!window.frames['googlefcPresent']) {
+      const iframe = document.createElement('iframe');
+      iframe.name = 'googlefcPresent';
+      iframe.style.cssText =
+        'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+      document.body.appendChild(iframe);
+    }
+
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.async = true;
+    script.src =
+      'https://fundingchoicesmessages.google.com/i/pub-7905328601622622?ers=1';
+    document.head.appendChild(script);
+  }, [allowAdRecovery]);
 
   const { openGraph } = defaultSeoConfig;
 
