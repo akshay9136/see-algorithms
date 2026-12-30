@@ -90,7 +90,7 @@ div:has(> .numbersVis) {
 
 .bfs-path .cell,
 .dfs-path .cell {
-    background-color: #ffbf00;
+    background-color: var(--color-enqueue);
 }
 
 /* ────── Dark Mode Overrides ────── */
@@ -111,7 +111,7 @@ div:has(> .numbersVis) {
 
 [data-theme='dark'] .bfs-path .cell,
 [data-theme='dark'] .dfs-path .cell {
-    background-color: #4682b4;
+    background-color: var(--color-enqueue);;
 }
 
 [data-theme='dark'] .cost {

@@ -41,10 +41,8 @@ export function beginCheckout(plan, currency) {
     currency,
     value: currency === 'USD' ? plan.usd : plan.inr,
     plan_id: plan.id,
-    ...(plan.credits != null ? { credits: plan.credits } : {}),
-    ...(plan.duration != null
-      ? { duration_days: plan.duration, product_type: 'ad_free' }
-      : { product_type: 'credits' }),
+    credits: plan.credits,
+    duration: plan.duration,
     payment_method: currency === 'USD' ? 'paypal' : 'cashfree',
   };
 
@@ -105,6 +103,7 @@ export async function executeCheckout({ plan, currency, onResult, onError }) {
       body: JSON.stringify({ orderId }),
     });
     const status = await verifyRes.text();
+    if (!verifyRes.ok) throw new Error(status || 'Payment verification failed.');
     if (status === 'SUCCESS') trackPurchase();
     if (status === 'FAILED') trackFailed('payment_declined');
 

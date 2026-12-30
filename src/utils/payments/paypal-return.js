@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/pages/api/auth/[...nextauth]';
-import { validOrderId } from '@/utils/paypal';
-import { capturePaypalOrder } from '@/utils/paypal-orders';
+import { validOrderId } from './paypal';
+import { capturePaypalOrder } from './paypal-orders';
 
 /**
  * Shared SSR handler for PayPal checkout return URLs.
@@ -10,10 +10,10 @@ import { capturePaypalOrder } from '@/utils/paypal-orders';
  */
 export async function handlePaypalReturn({ req, res, query, returnPath }) {
   res.setHeader('Cache-Control', 'private, no-store');
+
   if (query.paypal === 'cancelled') {
     return { props: { paymentStatus: 'CANCELLED' } };
   }
-
   if (query.paypal !== 'approved') return { props: {} };
 
   if (!validOrderId(query.orderId)) {

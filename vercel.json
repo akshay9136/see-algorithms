@@ -9,10 +9,7 @@
     "src/pages/api/summary.js": {
       "maxDuration": 60
     },
-    "src/pages/api/payments/create-order.js": {
-      "maxDuration": 30
-    },
-    "src/pages/api/payments/verify.js": {
+    "src/pages/api/payments/cashfree/*.js": {
       "maxDuration": 30
     }
   }

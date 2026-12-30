@@ -18,17 +18,7 @@ export default memo(function Footer() {
       gap={2}
     >
       <Typography variant="body2" color="text.secondary">
-        © 2025 See Algorithms. Code licensed under{' '}
-        <Link
-          href="https://opensource.org/licenses/MIT"
-          target="_blank"
-          rel="noopener noreferrer"
-          color="inherit"
-          underline="hover"
-        >
-          MIT
-        </Link>
-        , content under{' '}
+        © 2026 See Algorithms · Educational content under{' '}
         <Link
           href="https://creativecommons.org/licenses/by-nc/4.0/"
           target="_blank"
@@ -46,18 +36,18 @@ export default memo(function Footer() {
         </Link>
 
         <Link variant="body2" component={NextLink} href="/contact">
-          Contact Us
+          Contact
         </Link>
 
         <Link variant="body2" component={NextLink} href="/privacy">
-          Privacy Policy
+          Privacy
         </Link>
 
         <Link variant="body2" component={NextLink} href="/terms">
-          Terms of Service
+          Terms
         </Link>
 
-        {['/buy-credits', '/remove-ads'].includes(pathname) && (
+        {pathname === '/buy-credits' && (
           <Link variant="body2" component={NextLink} href="/refund-policy">
             Refund Policy
           </Link>

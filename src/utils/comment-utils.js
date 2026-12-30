@@ -1,6 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
-import { checkLastComments } from '@/utils/firebase-utils';
-import { hasProfanity } from '@/utils/profanity';
+import { checkLastComments } from './firebase-utils';
+import { hasProfanity } from './profanity';
 
 const MAX_LENGTH = 500;
 

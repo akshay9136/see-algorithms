@@ -9,7 +9,6 @@ import {
 import {
   AccountBalanceWallet,
   Article,
-  BlockOutlined,
   DarkMode,
   Info,
   LightMode,
@@ -138,8 +137,8 @@ function Header(props) {
           anchorEl={anchorEl}
           open={isOpen}
           onClose={closeMenu}
-          MenuListProps={{
-            'aria-labelledby': 'info-button',
+          slotProps={{
+            list: { 'aria-labelledby': 'info-button' }
           }}
         >
           <MenuItem component={Link} href="/articles" onClick={closeMenu}>
@@ -152,11 +151,7 @@ function Header(props) {
           </MenuItem>
           <MenuItem component={Link} href="/buy-credits" onClick={closeMenu}>
             <AccountBalanceWallet sx={{ mr: 1 }} fontSize="small" />
-            <Typography>AI Credits</Typography>
-          </MenuItem>
-          <MenuItem component={Link} href="/remove-ads" onClick={closeMenu}>
-            <BlockOutlined sx={{ mr: 1 }} fontSize="small" />
-            <Typography>Remove Ads</Typography>
+            <Typography>Pricing</Typography>
           </MenuItem>
         </Menu>
       </Box>

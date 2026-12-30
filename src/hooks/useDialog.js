@@ -5,7 +5,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
-  Button
+  Button,
 } from '@mui/material';
 
 export default function useDialog() {
@@ -39,10 +39,21 @@ export default function useDialog() {
       <DialogContent>
         <DialogContentText>{config.message}</DialogContentText>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ p: 2 }}>
         <Button onClick={hideDialog}>
-          Close
+          {config.onConfirm ? 'Cancel' : 'Close'}
         </Button>
+        {config.onConfirm && (
+          <Button
+            variant="contained"
+            onClick={() => {
+              hideDialog();
+              config.onConfirm();
+            }}
+          >
+            {config.confirmLabel || 'Confirm'}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );

@@ -12,15 +12,19 @@ import {
 } from '@mui/material';
 import { DeleteOutline, ListAlt } from '@mui/icons-material';
 import { Spinner } from '@/components/common';
+import useCredits from '@/hooks/useCredits';
 
 function ListItems(props) {
-  const { savedItems, onSelect, onDelete } = props;
+  const { savedItems, saveLimit, onSelect, onDelete } = props;
 
   return (
     <List
       sx={{ minWidth: 300 }}
       subheader={
-        <ListSubheader sx={{ fontSize: 16 }}>Saved Data Items</ListSubheader>
+        <ListSubheader sx={{ fontSize: 16 }}>
+          Saved Data Items
+          {saveLimit != null && ` (${savedItems?.length ?? 0}/${saveLimit})`}
+        </ListSubheader>
       }
     >
       {savedItems?.map((item) => (
@@ -43,6 +47,7 @@ export default function SavedDataList({
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { data: session } = useSession();
+  const { saveLimit } = useCredits();
 
   const handleSelect = (item) => {
     setDrawerOpen(false);
@@ -73,7 +78,7 @@ export default function SavedDataList({
         onClose={() => setDrawerOpen(false)}
         ModalProps={{ keepMounted: true }}
       >
-        <ListItems {...rest} onSelect={handleSelect} onDelete={handleDelete} />
+        <ListItems {...rest} saveLimit={saveLimit} onSelect={handleSelect} onDelete={handleDelete} />
         <Spinner spinning={loading} />
       </Drawer>
     </>

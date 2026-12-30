@@ -225,6 +225,17 @@ export function timeAgo(dateStr) {
     return new Date(dateStr).toLocaleDateString('en-US', options);
 }
 
+export function toShortDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    }).format(date);
+}
+
 export const sound = (name) => {
     const sound = document.getElementById(`${name}Sound`);
     sound?.play();
@@ -283,12 +294,6 @@ export const fetcher = async (url) => {
     if (!res.ok) throw new Error(await res.text());
     return res.json();
 };
-
-export const baseUrlPg = () => {
-    return process.env.NODE_ENV === 'production'
-        ? 'https://api.cashfree.com/pg'
-        : 'https://sandbox.cashfree.com/pg';
-}
 
 export const canvasBg = ({ palette }) =>
     palette.mode === 'dark'

@@ -1,24 +1,32 @@
 import db from '@/utils/firebase-utils';
-import { FieldValue } from 'firebase-admin/firestore';
-import { computeAdFreeUntil, getPlanById } from '@/utils/ad-free';
 import {
   paymentError,
   paypalConfig,
   paypalRequest,
   validOrderId,
-} from '@/utils/paypal';
-import { SITE_URL } from '@/utils/constants';
+} from './paypal';
+import {
+  ACTIVE_PLAN_MESSAGE,
+  activatePlan,
+  canActivatePlan,
+  getPlanById,
+  isValidPlan,
+} from '../membership';
+import { SITE_URL } from '../constants';
 
 export async function createPaypalOrder(planId, userId) {
-  const config = paypalConfig();
   const plan = getPlanById(planId);
   if (!plan) throw paymentError('Invalid plan.');
+  const userDoc = await db.collection('users').doc(userId).get();
+  if (!userDoc.exists) throw paymentError('User not found.', 404);
+  if (!canActivatePlan(userDoc.data(), planId))
+    throw paymentError(ACTIVE_PLAN_MESSAGE, 409);
 
-  const isAdFree = plan.product === 'ad_free';
+  const config = paypalConfig();
   const amount = plan.usd.toFixed(2);
   const ref = db.collection('paypalOrders').doc();
   const returnUrl = new URL(
-    isAdFree ? '/remove-ads' : '/buy-credits',
+    '/buy-credits',
     process.env.PAYPAL_RETURN_BASE_URL || SITE_URL,
   );
   returnUrl.searchParams.set('paypal', 'approved');
@@ -28,19 +36,14 @@ export async function createPaypalOrder(planId, userId) {
   await ref.set({
     userId,
     planId,
-    product: plan.product,
-    ...(isAdFree
-      ? { duration: plan.duration }
-      : { credits: plan.credits }),
+    duration: plan.duration,
+    credits: plan.credits,
     amount,
     currency: 'USD',
     merchantId: config.merchantId,
     status: 'PENDING',
     createdAt: new Date().toISOString(),
   });
-  const description = isAdFree
-    ? `See Algorithms — ${plan.label}`
-    : `See Algorithms — ${plan.credits} AI Credits`;
 
   const order = await paypalRequest('/v2/checkout/orders', {
     method: 'POST',
@@ -50,7 +53,7 @@ export async function createPaypalOrder(planId, userId) {
       purchase_units: [
         {
           custom_id: ref.id,
-          description,
+          description: `See Algorithms — ${plan.name} (${plan.duration} days, ${plan.credits} AI credits)`,
           payee: { merchant_id: config.merchantId },
           amount: { currency_code: 'USD', value: amount },
         },
@@ -102,6 +105,9 @@ export async function fulfillPaypalOrder(order) {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) throw paymentError('Order not found.', 404);
     const stored = snapshot.data();
+    if (!isValidPlan(stored)) {
+      throw paymentError('Invalid membership order.');
+    }
     if (
       stored.paypalOrderId !== order.id ||
       unit.payee?.merchant_id !== stored.merchantId ||
@@ -110,7 +116,8 @@ export async function fulfillPaypalOrder(order) {
     ) {
       throw paymentError('PayPal order details do not match.');
     }
-    if (stored.status === 'SUCCESS') return 'SUCCESS';
+    if (['SUCCESS', 'REVIEW_REQUIRED'].includes(stored.status))
+      return stored.status;
     const captures = unit.payments?.captures || [];
     const completed = captures.filter(
       (capture) => capture.status === 'COMPLETED',
@@ -126,33 +133,28 @@ export async function fulfillPaypalOrder(order) {
       throw paymentError('PayPal capture details do not match.');
     }
     const userRef = db.collection('users').doc(stored.userId);
-    if (stored.product === 'ad_free') {
-      const duration =
-        stored.duration ?? getPlanById(stored.planId)?.duration;
-      if (!Number.isFinite(duration) || duration <= 0) {
-        throw paymentError('Invalid ad-free plan duration.');
-      }
-      const userSnap = await transaction.get(userRef);
-      const adFreeUntil = computeAdFreeUntil(
-        userSnap.exists ? userSnap.data()?.adFreeUntil : null,
-        duration,
-      );
-      transaction.update(userRef, { adFreeUntil });
+    const userSnap = await transaction.get(userRef);
+    if (!userSnap.exists) throw paymentError('User not found.', 404);
+    const now = Date.now();
+    // Record overlapping payments that are not eligible for activation for review.
+    if (!canActivatePlan(userSnap.data(), stored.planId, now)) {
       transaction.update(ref, {
-        status: 'SUCCESS',
+        status: 'REVIEW_REQUIRED',
+        reviewReason: 'ACTIVE_PLAN',
         captureId: capture.id,
-        fulfilledAt: new Date().toISOString(),
+        verifiedAt: new Date(now).toISOString(),
       });
-    } else {
-      transaction.update(userRef, {
-        credits: FieldValue.increment(stored.credits),
-      });
-      transaction.update(ref, {
-        status: 'SUCCESS',
-        captureId: capture.id,
-        creditedAt: new Date().toISOString(),
-      });
+      return 'REVIEW_REQUIRED';
     }
+    transaction.update(
+      userRef,
+      activatePlan(userSnap.data(), stored, `paypal:${ref.id}`, now),
+    );
+    transaction.update(ref, {
+      status: 'SUCCESS',
+      captureId: capture.id,
+      fulfilledAt: new Date().toISOString(),
+    });
     return 'SUCCESS';
   });
 }
@@ -166,13 +168,27 @@ export async function capturePaypalOrder(orderId, userId) {
   if (userId && stored.userId !== userId) {
     throw paymentError('Order belongs to another user.', 403);
   }
-  if (stored.status === 'SUCCESS') return 'SUCCESS';
+  if (!isValidPlan(stored)) {
+    throw paymentError('Invalid membership order.');
+  }
+  if (['SUCCESS', 'REVIEW_REQUIRED'].includes(stored.status))
+    return stored.status;
   if (!validOrderId(stored.paypalOrderId)) {
     throw paymentError('Order is not ready. Please try again.', 409);
   }
   let path = `/v2/checkout/orders/${stored.paypalOrderId}`;
   let order = await paypalRequest(path);
   if (order.status === 'APPROVED') {
+    // Do not capture an approved order if the current plan disallows it.
+    const userDoc = await db.collection('users').doc(stored.userId).get();
+    if (!userDoc.exists) throw paymentError('User not found.', 404);
+    if (!canActivatePlan(userDoc.data(), stored.planId)) {
+      const latest = await db.collection('paypalOrders').doc(orderId).get();
+      const latestStatus = latest.data()?.status;
+      return ['SUCCESS', 'REVIEW_REQUIRED'].includes(latestStatus)
+        ? latestStatus
+        : 'ACTIVE_PLAN';
+    }
     try {
       order = await paypalRequest(`${path}/capture`, {
         method: 'POST',

@@ -7,7 +7,6 @@ const checkoutFields = [
   'plan_id',
   'credits',
   'duration',
-  'product_type',
   'payment_method',
 ];
 

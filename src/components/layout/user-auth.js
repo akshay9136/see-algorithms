@@ -3,32 +3,32 @@ import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import {
   Box,
-  Chip,
   Typography,
   Menu,
   MenuItem,
   Avatar,
   Button,
   Divider,
-  Stack,
 } from '@mui/material';
 import {
   Login,
   Logout,
   AccountBalanceWallet,
-  BlockOutlined,
   Verified,
+  BlockOutlined,
 } from '@mui/icons-material';
 import AppContext from '@/common/context';
 import useCredits from '@/hooks/useCredits';
 import useAdFree from '@/hooks/useAdFree';
-import { formatAdFreeExp } from '@/utils/ad-free';
+import { PRICING_PLANS } from '@/utils/constants';
+import { toShortDate } from '@/common/utils';
 
 export default function UserAuth() {
   const { data: session } = useSession();
   const { setContext } = useContext(AppContext);
-  const { credits } = useCredits();
-  const { isAdFree, adFreeUntil } = useAdFree();
+  const { credits, planId, planExpiresAt } = useCredits();
+  const { isAdFree } = useAdFree();
+  const plan = PRICING_PLANS.find((item) => item.id === planId);
   const [anchorEl, setAnchorEl] = useState(null);
   const userMenuOpen = Boolean(anchorEl);
   const router = useRouter();
@@ -56,7 +56,12 @@ export default function UserAuth() {
           anchorEl={anchorEl}
           open={userMenuOpen}
           onClose={() => setAnchorEl(null)}
-          MenuListProps={{ 'aria-labelledby': 'user-button' }}
+          slotProps={{
+            list: {
+              'aria-labelledby': 'user-button',
+              sx: { '& .MuiMenuItem-root': { minHeight: 40, minWidth: 200 } },
+            },
+          }}
           transformOrigin={{ horizontal: 'right', vertical: 'top' }}
           anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
         >
@@ -75,35 +80,37 @@ export default function UserAuth() {
             }}
           >
             <AccountBalanceWallet sx={{ mr: 1 }} color="primary" />
-            <Typography>
-              AI Credits: <b>{credits !== null ? credits : '...'}</b>
-            </Typography>
+            <Box>
+              <Typography>
+                AI Credits: <b>{credits !== null ? credits : '...'}</b>
+              </Typography>
+            </Box>
           </MenuItem>
 
           {isAdFree ? (
             <MenuItem
               onClick={() => {
-                router.push('/remove-ads');
+                router.push('/buy-credits');
                 setAnchorEl(null);
               }}
             >
               <Verified sx={{ mr: 1 }} color="success" />
               <Box>
-                <Typography>Ad-Free</Typography>
+                <Typography>{plan?.name ?? 'Paid'} · Ad-Free</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Expires {formatAdFreeExp(adFreeUntil)}
+                  Expires {toShortDate(planExpiresAt)}
                 </Typography>
               </Box>
             </MenuItem>
           ) : (
             <MenuItem
               onClick={() => {
-                router.push('/remove-ads');
+                router.push('/buy-credits');
                 setAnchorEl(null);
               }}
             >
               <BlockOutlined sx={{ mr: 1 }} color="warning" />
-              <Typography>Remove Ads</Typography>
+              <Typography>Go Ad-free</Typography>
             </MenuItem>
           )}
 

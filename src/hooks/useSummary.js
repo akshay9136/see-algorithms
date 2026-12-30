@@ -93,8 +93,7 @@ export default function useSummary() {
         setError(
           <p>
             Insufficient credits. Please{' '}
-            <Link href="/buy-credits">buy more credits</Link> to continue using
-            AI.
+            <Link href="/buy-credits">view plans</Link> to upgrade.
           </p>,
         );
       } else if (res.status === 503) {

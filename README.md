@@ -60,11 +60,11 @@ ESLint uses the flat configuration in `eslint.config.mjs`. React Compiler is dis
 3. Open the affected routes locally and test them thoroughly. Run the validation commands above.
 4. Push your branch to your fork and open a pull request. Include a screenshot or short recording for visible changes.
 
+You keep ownership of your code. By submitting a pull request, you allow Akshay Karande to use, modify, and distribute your code as part of See Algorithms, including under proprietary and commercial licenses. See [LICENSE](LICENSE) for software and content terms.
+
 ## 📬 Contact
 
-If you have any questions, suggestions, or feedback, feel free to reach out.
-
-Email: hello@see-algorithms.com
+For questions, feedback, or commercial licensing requests, email hello@see-algorithms.com.
 
 ## ⭐ Support
 

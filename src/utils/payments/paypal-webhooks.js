@@ -1,6 +1,6 @@
-import db from '@/utils/firebase-utils';
-import { capturePaypalOrder, fulfillPaypalOrder } from '@/utils/paypal-orders';
-import { paymentError, paypalRequest, validOrderId } from '@/utils/paypal';
+import db from '../firebase-utils';
+import { capturePaypalOrder, fulfillPaypalOrder } from './paypal-orders';
+import { paymentError, paypalRequest, validOrderId } from './paypal';
 
 export async function verifyPaypalWebhook(headers, event) {
   if (!process.env.PAYPAL_WEBHOOK_ID) {
@@ -54,7 +54,7 @@ async function reconcileOrder(event) {
     ? await capturePaypalOrder(orderId)
     : await fulfillPaypalOrder(order);
 
-  if (!approved && status !== 'SUCCESS')
+  if (!approved && !['SUCCESS', 'REVIEW_REQUIRED'].includes(status))
     throw paymentError(
       'Payment confirmation is not ready. Retry delivery.',
       503,
@@ -66,6 +66,7 @@ export async function processPaypalWebhook(event) {
     case 'CHECKOUT.ORDER.APPROVED':
     case 'PAYMENT.CAPTURE.COMPLETED':
       return reconcileOrder(event);
+
     case 'PAYMENT.CAPTURE.REFUNDED':
     case 'PAYMENT.CAPTURE.REVERSED':
       // Consumed credits require a manual refund/reversal decision.

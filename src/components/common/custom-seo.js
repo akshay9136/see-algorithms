@@ -29,14 +29,9 @@ const pages = {
       'Refund Policy for See Algorithms - Learn about our refund eligibility, process, and timeline.',
   },
   'buy-credits': {
-    title: 'Buy Credits',
+    title: 'Plans and Pricing',
     description:
-      'Get credits to unlock AI-powered algorithm explanations and interactive features on See Algorithms.',
-  },
-  'remove-ads': {
-    title: 'Remove Ads',
-    description:
-      'Enjoy distraction-free algorithm learning with uninterrupted visualizations on See Algorithms.',
+      'Compare Free, Plus and Pro plans with AI credits and ad-free access on See Algorithms.',
   },
 };
 

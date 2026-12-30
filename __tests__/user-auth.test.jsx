@@ -14,12 +14,12 @@ const push = jest.fn();
 beforeEach(() => {
   jest.clearAllMocks();
   useRouter.mockReturnValue({ asPath: '/', push });
-  useCredits.mockReturnValue({ credits: 75 });
+  useCredits.mockReturnValue({ credits: 25, planId: 'free' });
   useAdFree.mockReturnValue({ isAdFree: false, adFreeUntil: null });
 });
 
 describe('UserAuth profile menu', () => {
-  test('shows Remove Ads button for non-subscribers and navigates to pricing page', () => {
+  test('shows Go Ad-free button for non-subscribers and navigates to pricing page', () => {
     useSession.mockReturnValue({
       data: { user: { name: 'Ada Lovelace', email: 'ada@example.com' } },
     });
@@ -29,20 +29,22 @@ describe('UserAuth profile menu', () => {
       </AppContext.Provider>,
     );
     fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByText(/AI Credits:/i)).toHaveTextContent('AI Credits: 75');
-    const removeAdsItem = screen.getByRole('menuitem', { name: /Remove Ads/i });
-    expect(removeAdsItem).toBeInTheDocument();
-    fireEvent.click(removeAdsItem);
-    expect(push).toHaveBeenCalledWith('/remove-ads');
+    expect(screen.getByText(/AI Credits:/i)).toHaveTextContent('AI Credits: 25');
+    const viewPlansItem = screen.getByRole('menuitem', { name: /Go Ad-free/i });
+    expect(viewPlansItem).toBeInTheDocument();
+    fireEvent.click(viewPlansItem);
+    expect(push).toHaveBeenCalledWith('/buy-credits');
   });
 
   test('displays Ad-Free badge and expiration date for active subscribers', () => {
     useSession.mockReturnValue({
       data: { user: { name: 'Ada Lovelace', email: 'ada@example.com' } },
     });
-    useAdFree.mockReturnValue({
-      isAdFree: true,
-      adFreeUntil: '2027-06-15T12:00:00.000Z',
+    useAdFree.mockReturnValue({ isAdFree: true });
+    useCredits.mockReturnValue({
+      credits: 25,
+      planId: 'plus-15d',
+      planExpiresAt: '2027-06-15T12:00:00.000Z',
     });
     render(
       <AppContext.Provider value={{ setContext: jest.fn() }}>
@@ -50,9 +52,9 @@ describe('UserAuth profile menu', () => {
       </AppContext.Provider>,
     );
     fireEvent.click(screen.getByRole('button'));
-    expect(screen.queryByText('Remove Ads')).not.toBeInTheDocument();
-    expect(screen.getByText('Ad-Free')).toBeInTheDocument();
+    expect(screen.queryByText('Go Ad-free')).not.toBeInTheDocument();
+    expect(screen.getByText('Plus · Ad-Free')).toBeInTheDocument();
     expect(screen.getByText(/Expires Jun 15, 2027/)).toBeInTheDocument();
-    expect(screen.getByText(/AI Credits:/i)).toHaveTextContent('AI Credits: 75');
+    expect(screen.getByText(/AI Credits:/i)).toHaveTextContent('AI Credits: 25');
   });
 });

@@ -11,7 +11,7 @@ export default function RefundPolicy() {
         </Typography>
 
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Last updated: 1 July 2026
+          Last updated: 29 December 2026
         </Typography>
 
         <Box sx={{ mt: 4 }}>
@@ -19,12 +19,11 @@ export default function RefundPolicy() {
             1. Nature of Our Services
           </Typography>
           <Typography paragraph>
-            See Algorithms ({'"the Site"'}) provides digital consumable goods in
-            the form of AI Credits. These credits are used to generate custom
-            explanations and summaries for visualized algorithms. Since AI
-            Credits are instantly delivered and can be consumed immediately upon
-            purchase, they are generally considered non-refundable once any part
-            of the purchased credits has been used.
+            See Algorithms ({'"the Site"'}) offers 15-day Plus and 30-day Pro
+            plans that combine ad-free access with upfront AI Credits. These
+            credits are used to generate custom explanations and summaries for
+            visualized algorithms. Once any part of the purchased AI Credits has
+            been used, the purchase is generally considered non-refundable.
           </Typography>
 
           <Typography variant="h6" gutterBottom fontWeight={600}>
@@ -32,17 +31,20 @@ export default function RefundPolicy() {
           </Typography>
           <Typography paragraph>
             We want you to be fully satisfied with your experience. You may
-            request a refund for a credit pack purchase under the following
-            conditions:
+            request a refund for a paid plan under the following conditions:
           </Typography>
           <ListItems>
             <Typography component="li">
               The refund request is made within 14 days of the transaction date.
             </Typography>
             <Typography component="li">
-              The purchased credit pack is completely unused. We cannot issue
-              partial refunds or refunds for packages where one or more credits
-              have already been spent.
+              No AI Credits from the purchased plan have been spent. We cannot
+              issue partial refunds or refunds for purchases where one or more
+              credits have already been spent.
+            </Typography>
+            <Typography component="li">
+              Upgrading from Plus to Pro does not include a refund for the
+              unused portion of the replaced Plus plan.
             </Typography>
           </ListItems>
 

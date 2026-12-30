@@ -32,7 +32,7 @@ PayPal for international customers. Indian domestic customers should use INR.
 ## Checkout flow
 
 1. The signed-in buyer selects a plan and USD, then clicks Buy Now.
-2. The server snapshots the plan's price and credits, creates a PayPal order,
+2. The server snapshots the plan's price, credit total and duration, creates a PayPal order,
    and returns PayPal's approval URL. The browser redirects to that URL.
 3. PayPal returns the buyer to `/buy-credits?paypal=approved&orderId=...`.
 4. The page's server handler checks the session and order ownership, captures
@@ -41,9 +41,9 @@ PayPal for international customers. Indian domestic customers should use INR.
 5. Cancel returns show a cancellation message without initiating capture.
 
 Query parameters never award credits. Server-side PayPal details must match the
-stored order ID, merchant, amount and currency. A Firestore transaction increments
-credits and marks the order successful together, so repeat returns or overlapping
-webhooks cannot grant credits twice. Stable PayPal request IDs protect retries.
+stored order ID, merchant, amount and currency. A Firestore transaction adds a
+membership pass and marks the order successful together, so repeat returns or
+overlapping webhooks cannot grant access twice. Stable PayPal request IDs protect retries.
 Do not permit client writes to payment records or user credit balances.
 
 ## Webhook setup (required for recovery)
@@ -69,14 +69,14 @@ use actual sandbox purchases, since synthetic simulator events do not support
 this verification method. Failures return non-2xx for PayPal to retry.
 
 Refunds and reversals enter `paypalPaymentReviews` with `NEEDS_REVIEW`.
-Review these operationally and adjust credits according to your refund policy;
-automatic revocation of spent credits is not implemented.
+Review these operationally and adjust memberships and credits according to your refund policy;
+automatic revocation of paid plans or spent credits is not implemented.
 
 ## Before going live
 
 Test each plan, cancellation, pending payments, expired sessions, another user's
 order, duplicate return visits and repeated webhook deliveries. Interrupt a
-return after capture and confirm a completed webhook recovers the credits once.
+return after capture and confirm a completed webhook recovers the membership once.
 
 For production, use the live REST app's client ID, secret, merchant ID and
 separately registered live webhook ID. Set `PAYPAL_ENV=live` and remove the local

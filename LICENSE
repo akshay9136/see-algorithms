@@ -1,46 +1,32 @@
-Copyright (c) 2025 Akshay Karande
+See Algorithms
+Copyright © 2025–2026 Akshay Karande
 
-========================================
-SOFTWARE LICENSE (Code)
-========================================
-The source code of this project (including JavaScript, HTML, CSS, and other code files) is licensed under the MIT License:
+Software
 
-MIT License
+The original software owned by Akshay Karande is proprietary. All rights
+reserved. You may fork and modify it to prepare and submit pull requests
+to See Algorithms. Other uses require prior written permission unless
+allowed by law, applicable third-party licenses, or the hosting platform’s
+terms. For commercial licensing, contact hello@see-algorithms.com.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The software is provided without warranties to the extent permitted by law.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Educational content
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+You may share and adapt Akshay Karande’s original educational text, images,
+animations, and other non-code educational materials for noncommercial
+purposes under CC BY-NC 4.0. Credit Akshay Karande, link to the license,
+and indicate any changes.
 
-
-========================================
-CONTENT LICENSE (Text, Images, and Visuals)
-========================================
-The written content, algorithm descriptions, images, animations, and other
-non-code assets of this website are licensed under the
-Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
-
-You are free to:
-- Share — copy and redistribute the material in any medium or format
-- Adapt — remix, transform, and build upon the material
-
-Under the following terms:
-- Attribution — You must give appropriate credit to the author (Akshay Karande),
-  provide a link to the license, and indicate if changes were made.
-- NonCommercial — You may not use the material for commercial purposes.
-
-To view a copy of this license, visit:
 https://creativecommons.org/licenses/by-nc/4.0/
+
+This license excludes the software used to create or display the materials
+and grants no trademark rights. New logos, branding, and other non-educational
+brand assets are excluded unless expressly licensed otherwise.
+
+Earlier releases and third-party materials
+
+These terms apply only to releases distributed under them. Earlier permissions
+remain in effect, including MIT and CC BY-NC 4.0 permissions. Earlier MIT
+releases retain their MIT terms. Third-party materials and contributions
+owned by others retain their licenses and copyright notices.

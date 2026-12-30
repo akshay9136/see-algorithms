@@ -1,5 +1,5 @@
-import { runIt } from './test-utils/iterator';
-import { Numbers } from './test-utils/common';
+import { runIt } from '../test-utils/iterator';
+import { Numbers } from '../test-utils/common';
 import maxHeap from '@/helpers/maxHeap';
 
 jest.mock('@/common/utils', () => ({

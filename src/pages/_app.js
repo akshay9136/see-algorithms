@@ -107,19 +107,17 @@ function AppShell({ Component, pageProps }) {
   const isEmbed = pathname.includes('/embed/');
   const loadAdScript =
     onPublicHost &&
-    pathname !== '/404' &&
+    !['/404', '/buy-credits'].includes(pathname) &&
     !isEmbed &&
     !adFreeLoading &&
+    !adFreeError &&
     !isAdFree;
-
-  const allowAdRecovery =
-    loadAdScript && pathname !== '/remove-ads' && !adFreeError;
 
   useEffect(() => {
     // The callback in _document reads the current eligibility when Google calls it.
-    window.seeAlgorithmsAdRecoveryAllowed = allowAdRecovery;
+    window.seeAlgorithmsAdRecoveryAllowed = loadAdScript;
     const scriptId = 'adsense-ad-blocking-recovery';
-    if (!allowAdRecovery || document.getElementById(scriptId)) return;
+    if (!loadAdScript || document.getElementById(scriptId)) return;
 
     // Signal Funding Choices independently of either Google script loading.
     if (!window.frames['googlefcPresent']) {
@@ -129,14 +127,13 @@ function AppShell({ Component, pageProps }) {
         'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
       document.body.appendChild(iframe);
     }
-
     const script = document.createElement('script');
     script.id = scriptId;
     script.async = true;
     script.src =
       'https://fundingchoicesmessages.google.com/i/pub-7905328601622622?ers=1';
     document.head.appendChild(script);
-  }, [allowAdRecovery]);
+  }, [loadAdScript]);
 
   const { openGraph } = defaultSeoConfig;
 

@@ -1,7 +1,7 @@
 import compose from 'ramda/src/compose';
 import { withAuth, withMethod } from '@/utils/middlewares';
-import { createPaypalOrder } from '@/utils/paypal-orders';
-import { paypalApiError } from '@/utils/paypal';
+import { createPaypalOrder } from '@/utils/payments/paypal-orders';
+import { paypalApiError } from '@/utils/payments/paypal';
 
 async function handler(req, res, user) {
   res.setHeader('Cache-Control', 'no-store');

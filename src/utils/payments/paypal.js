@@ -66,6 +66,7 @@ export async function paypalRequest(
     ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(15000),
   });
+
   const data = await response.json();
   if (!response.ok) {
     console.error('PayPal API error', {

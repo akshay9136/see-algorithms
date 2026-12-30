@@ -5,7 +5,6 @@ import { Colors } from '@/common/constants';
 
 const colorLabels = [
   ['Jump probe', Colors.pivot],
-  ['Candidate block', Colors.enqueue],
   ['Checking', Colors.compare],
   ['Eliminated', Colors.rejected],
   ['Found', Colors.sorted],

@@ -11,7 +11,7 @@ export default function TermsOfService() {
         </Typography>
 
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Last updated: 1 July 2026
+          Last updated: 29 December 2026
         </Typography>
 
         <Box sx={{ mt: 4 }}>
@@ -42,44 +42,67 @@ export default function TermsOfService() {
           </Typography>
 
           <Typography variant="h6" gutterBottom fontWeight={600}>
-            3. Use License
+            3. Site Access and Reuse
           </Typography>
           <Typography paragraph>
-            Permission is granted to temporarily access and use the Site for
-            personal, non-commercial transitory viewing only. This is the grant
-            of a license, not a transfer of title, and under this license you
-            may not:
+            You may use the Site for personal, non-commercial viewing. The
+            original software is proprietary. Reuse requires prior written
+            permission except where applicable law or the{' '}
+            <Link href="https://github.com/akshay9136/see-algorithms/blob/main/LICENSE">
+              software license
+            </Link>{' '}
+            permits it. Earlier releases and third-party materials retain
+            their applicable licenses.
           </Typography>
-
-          <ListItems>
-            <Typography component="li">Modify or copy the materials</Typography>
-            <Typography component="li">
-              Use the materials for any commercial purpose or for any public
-              display
-            </Typography>
-            <Typography component="li">
-              Attempt to reverse engineer any software contained on the Site
-            </Typography>
-            <Typography component="li">
-              Remove any copyright or other proprietary notations from the
-              materials
-            </Typography>
-          </ListItems>
+          <Typography paragraph>
+            You may share and adapt our original educational materials for
+            noncommercial purposes under{' '}
+            <Link href="https://creativecommons.org/licenses/by-nc/4.0/">
+              CC BY-NC 4.0
+            </Link>
+            . Credit Akshay Karande, link to the license, and indicate any
+            changes. This permission excludes the software that displays the
+            materials and new brand assets unless separately licensed.
+          </Typography>
 
           <Typography variant="h6" gutterBottom fontWeight={600}>
             4. Payments and Credits
           </Typography>
           <Typography paragraph>
-            We offer various pricing plans for purchasing AI Credits, which are
-            detailed on our pricing page. All payments are processed securely
-            through our third-party payment gateway. By initiating a purchase,
-            you agree to pay all charges incurred under your account at the
-            prices in effect at the time of purchase. AI Credits purchased on
-            the Site are one-time payments and do not expire. Credits are
-            non-transferable and have no cash value. All fees are exclusive of
-            applicable taxes. Except as explicitly stated in our{' '}
-            <Link href="/refund-policy">Refund Policy</Link>, all purchases are
-            final and non-refundable.
+            We offer pricing plans for AI Credits, ad-free access, and extended
+            save limits, as detailed on our pricing page. All payments are
+            processed securely through our third-party payment gateway. By
+            initiating a purchase, you agree to pay all charges incurred under
+            your account at the prices in effect at the time of purchase.
+          </Typography>
+          <ListItems>
+            <Typography component="li">
+              Paid plans are one-time payments for a fixed access period with no
+              automatic renewal.
+            </Typography>
+            <Typography component="li">
+              Only one paid plan can be active at a time. Plus users may
+              upgrade to Pro at full price; a successful upgrade starts a new
+              30-day Pro period and replaces remaining Plus credits and validity,
+              without any prorated credit or refund. Other purchases are allowed
+              after expiry.
+            </Typography>
+            <Typography component="li">
+              All paid credits are available at activation. Unused credits expire
+              after 15 days on Plus or 30 days on Pro.
+            </Typography>
+            <Typography component="li">
+              Saved items remain accessible after plan expiry, and new saves
+              follow your current plan’s limits.
+            </Typography>
+            <Typography component="li">
+              Credits are non-transferable and have no cash value.
+            </Typography>
+          </ListItems>
+          <Typography paragraph>
+            All fees are exclusive of applicable taxes. Except as explicitly
+            stated in our <Link href="/refund-policy">Refund Policy</Link>, all
+            purchases are final and non-refundable.
           </Typography>
 
           <Typography variant="h6" gutterBottom fontWeight={600}>

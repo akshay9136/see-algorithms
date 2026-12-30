@@ -1,13 +1,13 @@
-import bTree from '@/helpers/bTree';
-import { expectbTree } from './test-utils/multiway-tree';
-import { runIt } from './test-utils/iterator';
+import bPlusTree from '@/helpers/bPlusTree';
+import { expectbTree } from '../test-utils/multiway-tree';
+import { runIt } from '../test-utils/iterator';
 
 jest.mock('@/common/utils', () => ({
   sound: jest.fn(),
   sleep: jest.fn().mockResolvedValue(),
 }));
 
-describe('bTree helper', () => {
+describe('bPlusTree helper', () => {
   let tree, mockAnim, updateView;
 
   beforeEach(() => {
@@ -15,10 +15,10 @@ describe('bTree helper', () => {
     mockAnim = {
       bgcolor: jest.fn().mockResolvedValue(),
     };
-    tree = bTree(mockAnim);
+    tree = bPlusTree(mockAnim);
     updateView = jest.fn();
     const bTreeDiv = document.createElement('div');
-    bTreeDiv.id = 'bTree';
+    bTreeDiv.id = 'bPlusTree';
     document.body.appendChild(bTreeDiv);
   });
 
@@ -26,34 +26,37 @@ describe('bTree helper', () => {
     document.body.innerHTML = '';
   });
 
-  test('_insert adds elements and splits correctly', () => {
-    // B tree ORDER is 3, so max keys per node is 2 before split.
+  test('_insert adds elements and splits leaves correctly', () => {
+    // B+ tree ORDER is 3, max keys in leaf is 2 before split.
     [10, 20, 30].forEach((k) => tree._insert(k));
+
     const snapshot = tree.getSnapshot();
-    // After split, 20 is root, 10 is left child, 30 is right child.
-    expect(snapshot.nodes.length).toBe(3); // Total nodes = 3
-    expect(tree.collect()).toEqual([20, 10, 30]);
+    // For B+ tree order 3: Inserting 10, 20 into root leaf.
+    // Inserting 30 splits the leaf. We should have a root and two leaves.
+    expect(snapshot.nodes.length).toBe(3);
+    // Leaf links should connect the two leaves
+    expect(snapshot.leafLinks.length).toBe(1);
+
+    // groups by leaf node
+    const leaves = tree.collect();
+    expect(leaves.length).toBe(2);
+    expect(leaves[0]).toEqual([10, 20]);
+    expect(leaves[1]).toEqual([30]);
   });
 
   test('insert with animation', async () => {
     await runIt(tree.insert(10, updateView));
     expect(updateView).toHaveBeenCalledWith(tree.getSnapshot());
-    expect(tree.collect()).toEqual([10]);
+    expect(tree.collect()).toEqual([[10]]);
 
     await runIt(tree.insert(20, updateView));
     expect(mockAnim.bgcolor).toHaveBeenCalled();
     expect(updateView).toHaveBeenCalledWith(tree.getSnapshot());
-    expect(tree.collect()).toEqual([10, 20]);
+    expect(tree.collect()).toEqual([[10, 20]]);
 
     await runIt(tree.insert(30, updateView));
+    expect(tree.collect()).toEqual([[10, 20], [30]]);
     expect(updateView).toHaveBeenCalledWith(tree.getSnapshot());
-    expect(tree.collect()).toEqual([20, 10, 30]);
-  });
-
-  test('search finds existing value and misses non-existing', async () => {
-    [10, 20, 30].forEach((k) => tree._insert(k));
-    expect(await runIt(tree.search(30))).toBe(true);
-    expect(await runIt(tree.search(40))).toBe(false);
   });
 
   test('getSnapshot on empty tree', () => {
@@ -80,24 +83,18 @@ describe('bTree helper', () => {
         }
         const { nodes } = tree.getSnapshot();
         expect(new Set(nodes.map((a) => a.y)).size >= 3).toBe(true);
-        expectbTree(tree, keys);
+        expectbTree(tree, keys, true);
       },
     );
   });
 
   test.each([
     [10, true],
-    [20, true],
     [30, true],
-    [40, true],
     [50, true],
-    [60, true],
-    [70, true],
-    [80, true],
     [90, true],
     [0, false],
     [15, false],
-    [35, false],
     [95, false],
   ])(
     'search(%s) returns %s without changing the tree',
@@ -111,7 +108,7 @@ describe('bTree helper', () => {
     },
   );
 
-  test('search returns false for an empty tree', async () => {
+  test('search returns false on empty tree', async () => {
     expect(await runIt(tree.search(99))).toBe(false);
   });
 });

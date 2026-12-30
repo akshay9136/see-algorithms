@@ -130,7 +130,7 @@ describe('AdSense script loading in _app', () => {
     expect(askGoogleToProceed()).toHaveBeenCalledWith(true);
   });
 
-  it.each(['/sorting/embed/[algorithm]', '/404', '/remove-ads'])(
+  it.each(['/sorting/embed/[algorithm]', '/404', '/buy-credits'])(
     'skips recovery on %s',
     (pathname) => {
       useRouter.mockReturnValue({ pathname, asPath: pathname });
@@ -160,8 +160,8 @@ describe('AdSense script loading in _app', () => {
     expect(askGoogleToProceed()).toHaveBeenCalledWith(true);
 
     useRouter.mockReturnValue({
-      pathname: '/remove-ads',
-      asPath: '/remove-ads?token=order',
+      pathname: '/buy-credits',
+      asPath: '/buy-credits?token=order',
     });
     rerender(<App Component={DummyPage} pageProps={{}} />);
     expect(askGoogleToProceed()).toHaveBeenCalledWith(false, ['ad-blocking']);

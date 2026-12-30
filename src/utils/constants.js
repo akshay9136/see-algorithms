@@ -4,9 +4,9 @@ export const SUMMARY_COST = {
   // Simple trees/graphs (3 credits)
   BST: 3,
   BinaryHeap: 3,
+  DFS: 3,
+  BFS: 3,
   // Complex trees/graphs (5 credits)
-  DFS: 5,
-  BFS: 5,
   Dijkstras: 5,
   Prims: 5,
   TopSort: 5,
@@ -19,41 +19,36 @@ export const SUMMARY_COST = {
   HuffmanCoding: 5,
 };
 
-export const PRICING_PLANS = [
-  { id: 'basic', usd: 2.99, inr: 199, credits: 100, name: 'Basic' },
-  { id: 'pro', usd: 4.99, inr: 299, credits: 200, name: 'Pro', recommended: true },
-  { id: 'premium', usd: 8.99, inr: 499, credits: 400, name: 'Premium' },
-];
-
-export const AD_FREE_PLANS = [
-  {
-    id: 'adfree-30d',
-    name: '30 Days',
-    duration: 30,
-    label: '30 days of ad-free access',
-    usd: 2.99,
-    inr: 199,
-  },
-  {
-    id: 'adfree-6m',
-    name: '6 Months',
-    duration: 180,
-    label: '180 days of ad-free access',
-    usd: 14.99,
-    inr: 899,
-    recommended: true,
-  },
-  {
-    id: 'adfree-1y',
-    name: '1 Year',
-    duration: 365,
-    label: '365 days of ad-free access',
-    usd: 24.99,
-    inr: 1499,
-  },
-];
-
 export const INITIAL_CREDITS = 50;
+
+export const PRICING_PLANS = [
+  {
+    id: 'free',
+    name: 'Free',
+    usd: 0,
+    inr: 0,
+    credits: INITIAL_CREDITS,
+    saveLimit: 5,
+  },
+  {
+    id: 'plus-15d',
+    name: 'Plus',
+    usd: 4.99,
+    inr: 299,
+    duration: 15,
+    credits: 300,
+    saveLimit: 10,
+  },
+  {
+    id: 'pro-30d',
+    name: 'Pro',
+    usd: 8.99,
+    inr: 499,
+    duration: 30,
+    credits: 600,
+    saveLimit: 20,
+  },
+];
 
 export const SITE_AUTHOR = {
   name: 'Akshay Karande',
@@ -92,3 +87,9 @@ export const PERSON_SCHEMA = {
   description:
     'Software Engineer and Educator who built See Algorithms to make algorithm learning accessible through interactive visualizations.',
 };
+
+export const baseUrlPg = () => {
+  return process.env.NODE_ENV === 'production'
+    ? 'https://api.cashfree.com/pg'
+    : 'https://sandbox.cashfree.com/pg';
+}

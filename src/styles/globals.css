@@ -34,9 +34,9 @@ code {
 :root {
   --color-white: #f5f5f5;
   --color-compare: #ffac1c;
-  --color-pivot: #9ec5ff;
+  --color-pivot: #77c3ed;
   --color-sorted: #9acd32;
-  --color-enqueue: #ffbf00;
+  --color-enqueue: #77c3ed;
   --color-visited: #ff9800;
   --color-rejected: rgba(0, 0, 0, 0.25);
   --color-vertex: #efefef;
@@ -51,9 +51,9 @@ code {
 [data-theme='dark'] {
   --color-white: #1e2a3a;
   --color-compare: #c47a00;
-  --color-pivot: #345c95;
+  --color-pivot: #206ba3;
   --color-sorted: #4a8000;
-  --color-enqueue: #4682b4;
+  --color-enqueue: #206ba3;
   --color-visited: #c47a00;
   --color-rejected: rgba(255, 255, 255, 0.2);
   --color-vertex: #1e2a3a;

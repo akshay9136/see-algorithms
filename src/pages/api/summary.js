@@ -1,7 +1,13 @@
 import db, { summaryCount } from '@/utils/firebase-utils';
 import { createResponse } from '@/utils/summary';
 import { withAuth, withMethod, withRequestBody } from '@/utils/middlewares';
-import { INITIAL_CREDITS, SUMMARY_COST } from '@/utils/constants';
+import {
+  CREDIT_RESERVATION_MS,
+  reclaimCredits,
+  reserveCredits,
+  refundCredits,
+} from '@/utils/membership';
+import { SUMMARY_COST } from '@/utils/constants';
 import { GoogleGenAI } from '@google/genai';
 import prompts from '@/utils/prompts';
 import compose from 'ramda/src/compose';
@@ -30,70 +36,122 @@ const promptBuilders = {
 
 async function handler(req, res, user) {
   const { data, algoId } = req.body;
-
-  const buildPrompt = promptBuilders[algoId];
-  const summaryCost = SUMMARY_COST[algoId] || 3;
-
-  if (!buildPrompt) {
+  if (
+    typeof algoId !== 'string' ||
+    !Object.hasOwn(promptBuilders, algoId) ||
+    typeof promptBuilders[algoId] !== 'function'
+  ) {
     return res.status(400).send('Invalid request');
   }
+  const buildPrompt = promptBuilders[algoId];
+  const summaryCost = Object.hasOwn(SUMMARY_COST, algoId)
+    ? SUMMARY_COST[algoId]
+    : 3;
 
   const userRef = db.collection('users').doc(user.userId);
   const usageRef = db.collection('creditsUsed').doc();
-
+  let debit;
   try {
-    const userDoc = await userRef.get();
-    if (!userDoc.exists) {
+    // Reserve in a transaction before calling the AI, so simultaneous requests
+    // cannot spend the same credits.
+    debit = await db.runTransaction(async (txn) => {
+      const userDoc = await txn.get(userRef);
+      if (!userDoc.exists) return { missing: true };
+      const now = Date.now();
+      const current = userDoc.data();
+      const recovered = reclaimCredits(current, now);
+      const data = { ...current, ...recovered };
+      const result = reserveCredits(data, summaryCost, now);
+      if (!result) {
+        if (recovered) txn.update(userRef, recovered);
+        return null;
+      }
+      txn.update(userRef, {
+        ...recovered,
+        ...result.patch,
+        creditReservations: {
+          ...data.creditReservations,
+          [usageRef.id]: {
+            ...result.reservation,
+            expiresAt: now + CREDIT_RESERVATION_MS,
+          },
+        },
+      });
+      return result;
+    });
+    if (debit?.missing) {
       return res.status(404).send('User not found');
     }
-
-    const credits = userDoc.data().credits ?? INITIAL_CREDITS;
-    if (credits < summaryCost) {
-      return res.status(402).send('Insufficient credits');
-    }
+    if (!debit) return res.status(402).send('Insufficient credits');
   } catch (err) {
     console.error(err.message);
     return res.status(500).send('Credit check failed');
   }
 
   const stream = createResponse(res);
+  let charged = false;
 
   try {
+    if (res.destroyed) throw new Error('Client disconnected');
+    // Leave time to restore credits before the platform's execution deadline.
+    const signal = AbortSignal.any([
+      stream.signal,
+      AbortSignal.timeout(50_000),
+    ]);
     const response = await ai.models.generateContentStream({
       model: 'gemini-3.8-flash',
       contents: buildPrompt(data),
-      config: { abortSignal: stream.signal },
+      config: { abortSignal: signal },
     });
-
     await stream.writeChunks(response);
+    signal.throwIfAborted();
 
-    await db.runTransaction(async (txn) => {
-      const userDoc = await txn.get(userRef);
-      if (!userDoc.exists) {
-        throw new Error('User not found');
-      }
-
-      const credits = userDoc.data().credits ?? INITIAL_CREDITS;
-      if (credits < summaryCost) {
-        throw new Error('Insufficient credits');
-      }
-
-      const remaining = credits - summaryCost;
-      txn.update(userRef, { credits: remaining });
-
+    // Commit the usage record and close its reservation atomically. If the
+    // process dies before this commit, the reservation can be reclaimed.
+    charged = await db.runTransaction(async (txn) => {
+      const doc = await txn.get(userRef);
+      if (!doc.exists) return false;
+      const data = doc.data();
+      const reservation = data.creditReservations?.[usageRef.id];
+      const now = Date.now();
+      if (!reservation || reservation.expiresAt <= now) return false;
+      const creditReservations = { ...data.creditReservations };
+      delete creditReservations[usageRef.id];
+      txn.update(userRef, { creditReservations });
       txn.set(usageRef, {
         summaryCost,
-        remaining,
+        remaining: debit.remaining,
         algoId,
         userId: user.userId,
         userEmail: user.email,
-        createdAt: new Date().toISOString(),
+        ...(reservation.orderId ? { planOrderId: reservation.orderId } : {}),
+        createdAt: new Date(now).toISOString(),
       });
+      return true;
     });
-
+    if (!charged) throw new Error('Credit reservation expired');
     res.on('finish', () => summaryCount(algoId));
     stream.complete();
   } catch (err) {
+    if (!charged) {
+      try {
+        await db.runTransaction(async (txn) => {
+          const userDoc = await txn.get(userRef);
+          if (!userDoc.exists) return;
+          const data = userDoc.data();
+          const reservation = data.creditReservations?.[usageRef.id];
+          if (!reservation) return;
+          const creditReservations = { ...data.creditReservations };
+          delete creditReservations[usageRef.id];
+          txn.update(userRef, {
+            ...refundCredits(data, reservation),
+            creditReservations,
+          });
+        });
+      } catch (refundError) {
+        console.error('Credit refund failed:', refundError.message);
+      }
+    }
     stream.reject(err);
   } finally {
     stream.dispose();

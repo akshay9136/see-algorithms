@@ -52,22 +52,25 @@ export const authOptions = {
       try {
         const userId = `${account.provider}_${user.id}`;
         const userRef = db.collection('users').doc(userId);
-        const doc = await userRef.get();
-        if (!doc.exists) {
-          await userRef.set({
-            name: user.name || '',
-            email: user.email || '',
-            image: user.image || null,
-            createdAt: new Date().toISOString(),
-            credits: INITIAL_CREDITS,
-          });
-        } else {
-          await userRef.update({
-            name: user.name || '',
-            image: user.image || null,
-            lastSignIn: new Date().toISOString(),
-          });
-        }
+        // Prevent simultaneous sign-ins from allocating the free balance twice.
+        await db.runTransaction(async (transaction) => {
+          const doc = await transaction.get(userRef);
+          if (!doc.exists) {
+            transaction.set(userRef, {
+              name: user.name || '',
+              email: user.email || '',
+              image: user.image || null,
+              createdAt: new Date().toISOString(),
+              credits: INITIAL_CREDITS,
+            });
+          } else {
+            transaction.update(userRef, {
+              name: user.name || '',
+              image: user.image || null,
+              lastSignIn: new Date().toISOString(),
+            });
+          }
+        });
       } catch (err) {
         console.error('Failed to save user info:', err.message);
       }

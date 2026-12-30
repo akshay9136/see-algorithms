@@ -1,14 +1,15 @@
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { executeCheckout, trackPaypalReturn } from '@/utils/checkout';
-import { handlePaypalReturn } from '@/utils/paypal-return';
-import { useCredits, useDialog } from '@/hooks';
+import { handlePaypalReturn } from '@/utils/payments/paypal-return';
+import { useAdFree, useCredits, useDialog } from '@/hooks';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
 import {
   Alert,
   Typography,
   Button,
   Box,
-  Chip,
+  Divider,
   Container,
   GridLegacy as Grid,
   Card,
@@ -17,8 +18,15 @@ import {
   ToggleButtonGroup,
   ToggleButton,
 } from '@mui/material';
-import { AutoAwesomeOutlined } from '@mui/icons-material';
+import {
+  AutoAwesomeOutlined,
+  CheckCircleOutline,
+  RemoveCircleOutline,
+} from '@mui/icons-material';
+import { toShortDate } from '@/common/utils';
+import { CustomSeo } from '@/components/common';
 import { PRICING_PLANS } from '@/utils/constants';
+import { isPlanUpgrade } from '@/utils/membership';
 import AppContext from '@/common/context';
 import Script from 'next/script';
 
@@ -37,6 +45,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     height: '100%',
+    justifyContent: 'space-between',
   },
 };
 
@@ -47,7 +56,7 @@ const paymentDialogs = {
   },
   ERROR: {
     message:
-      'We could not confirm your payment. If you were charged, your credits will be reconciled automatically.',
+      'We could not confirm your payment. If you were charged, please contact support with your order details.',
     variant: 'warning',
   },
   SIGN_IN_REQUIRED: {
@@ -56,7 +65,7 @@ const paymentDialogs = {
   },
   SUCCESS: {
     title: 'Payment Successful',
-    message: 'Credits have been added to your account.',
+    message: 'Your purchase has been confirmed.',
     variant: 'success',
   },
   FAILED: {
@@ -64,9 +73,21 @@ const paymentDialogs = {
     message: 'Failed to process payment. Please try again.',
     variant: 'error',
   },
+  ACTIVE_PLAN: {
+    title: 'Plan already active',
+    message:
+      'Your current plan does not allow this purchase. Refresh your plan details and try again.',
+    variant: 'info',
+  },
+  REVIEW_REQUIRED: {
+    title: 'Payment received — review required',
+    message:
+      'Your payment was received, but you already have an active plan. Please contact us for resolution.',
+    variant: 'warning',
+  },
   PENDING: {
     title: 'Payment Pending',
-    message: 'Credits will be added after your payment is confirmed.',
+    message: 'Your purchase will be applied after payment is confirmed.',
     variant: 'info',
   },
 };
@@ -80,17 +101,33 @@ export async function getServerSideProps({ req, res, query }) {
 export default function BuyCredits({ paymentStatus, returnUrl }) {
   const [loadingId, setLoadingId] = useState(null);
   const [currency, setCurrency] = useState(paymentStatus ? 'USD' : 'INR');
-  const { credits, fetchCredits } = useCredits();
+  const { credits, planId, planExpiresAt, fetchCredits } = useCredits();
+  const { fetchAdFree } = useAdFree();
   const { dialog, showDialog } = useDialog();
-  const { data: session } = useSession();
+  const { data: session, status: authStatus } = useSession();
+  const { isReady, query } = useRouter();
   const { setContext } = useContext(AppContext);
+  const signInOpened = useRef(false);
+  const openSignIn = isReady && query?.signin === '1' && !paymentStatus;
+
+  useEffect(() => {
+    if (!openSignIn) {
+      signInOpened.current = false;
+      return;
+    }
+    if (authStatus !== 'unauthenticated' || signInOpened.current) return;
+    signInOpened.current = true;
+    setContext({ signInOpen: true, callbackUrl: '/buy-credits' });
+  }, [openSignIn, authStatus, setContext]);
 
   const handleResult = useCallback(
     (status) => {
       showDialog(paymentDialogs[status] || paymentDialogs.PENDING);
-      if (status === 'SUCCESS') fetchCredits();
+      if (['SUCCESS', 'ACTIVE_PLAN', 'REVIEW_REQUIRED'].includes(status))
+        fetchCredits();
+      if (status === 'SUCCESS') fetchAdFree();
     },
-    [showDialog, fetchCredits],
+    [showDialog, fetchCredits, fetchAdFree],
   );
 
   // PayPal returns via a new page load; Cashfree calls handleResult after checkout.
@@ -101,17 +138,14 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
     }
   }, [paymentStatus, handleResult]);
 
-  const handlePurchase = async (plan) => {
-    if (!session) {
-      setContext({ signInOpen: true, callbackUrl: '/buy-credits' });
-      return;
-    }
+  const startPurchase = async (plan, currency) => {
     setLoadingId(plan.id);
     await executeCheckout({
       plan,
       currency,
       onResult: handleResult,
       onError: (err) => {
+        fetchCredits();
         showDialog({
           title: 'API Error',
           message: err.message || 'Something went wrong. Please try again.',
@@ -122,26 +156,66 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
     setLoadingId(null);
   };
 
+  const handlePurchase = (plan) => {
+    if (!session) {
+      setContext({ signInOpen: true, callbackUrl: '/buy-credits' });
+      return;
+    }
+    if (plan.id === 'free' || !planId || loadingId !== null) return;
+
+    if (hasPaidPlan) {
+      if (isPlanUpgrade(planId, plan.id)) {
+        showDialog({
+          title: 'Upgrade to Pro?',
+          message: `Your remaining Plus credits and validity will be discarded upon successful payment, with no prorated credit or refund.`,
+          confirmLabel: 'Continue',
+          onConfirm: () => startPurchase(plan, currency),
+        });
+      }
+      return;
+    }
+    startPurchase(plan, currency);
+  };
+
   const paymentAlert = paymentDialogs[paymentStatus];
+  const activePlan = PRICING_PLANS.find((plan) => plan.id === planId);
+  const hasPaidPlan = activePlan && activePlan.id !== 'free';
+
+  const purchaseLabel = (plan) => {
+    if (loadingId === plan.id) return 'Processing...';
+    if (plan.id === planId) return 'Current Plan';
+    if (hasPaidPlan) {
+      return isPlanUpgrade(planId, plan.id) ? 'Upgrade' : 'Included';
+    }
+    if (plan.id === 'free') return session ? 'Current Plan' : 'Get Started';
+    return 'Buy Now';
+  };
 
   return (
     <Container sx={{ minWidth: { md: 900 }, p: 0 }}>
+      <CustomSeo />
       <Box textAlign="center" mb={4}>
-        <Typography
-          variant="h4"
-          component="h1"
-          gutterBottom
-          color="warning.main"
-        >
-          Get AI Credits
+        <Typography variant="h4" component="h1" gutterBottom>
+          Plans and Pricing
         </Typography>
-        <Typography variant="h6" color="text.secondary">
-          Purchase credits to generate AI summaries for your custom algorithms.
+        <Typography color="text.secondary">
+          Unlock AI-powered explanations and an ad-free learning experience.
         </Typography>
         {session && (
-          <Typography variant="h6" color="primary" mt={2}>
-            <strong>Balance: {credits !== null ? credits : '...'}</strong>
-          </Typography>
+          <Box mt={3}>
+            <Typography variant="h6" color="primary">
+              <strong>
+                {activePlan?.name ?? 'Your plan'} ·{' '}
+                {hasPaidPlan ? activePlan.credits : credits} AI credits
+              </strong>
+            </Typography>
+            {hasPaidPlan && (
+              <Typography variant="body2" color="text.secondary" my={1}>
+                Remaining: {credits ?? '...'} / {activePlan.credits} · Expires{' '}
+                {toShortDate(planExpiresAt)}
+              </Typography>
+            )}
+          </Box>
         )}
       </Box>
 
@@ -168,34 +242,6 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
           {paymentAlert.message}
         </Alert>
       )}
-
-      <Box sx={styles.introBox}>
-        <Typography
-          variant="h6"
-          component="h2"
-          fontWeight="bold"
-          color="primary"
-          gutterBottom
-          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-        >
-          <AutoAwesomeOutlined /> What are AI Credits?
-        </Typography>
-        <Typography lineHeight={1.6} mb={1}>
-          Watching an algorithm animate is powerful — but truly understanding
-          why it makes each decision is what transforms a learner into a
-          practitioner. AI Credits unlock on-demand, intelligent explanations
-          generated specifically for the algorithm and data you are currently
-          visualizing.
-        </Typography>
-        <Typography lineHeight={1.6} color="text.secondary">
-          Each time you request a summary, a few credits are consumed to query
-          our AI. It reads your exact custom graph topology, tree structure, or
-          input array and produces a clear, step-by-step narrative — covering
-          time complexity, edge cases, and the reasoning behind every pivotal
-          step. Credits never expire, so you can learn at your own pace without
-          feeling pressured by a ticking clock or a monthly billing cycle.
-        </Typography>
-      </Box>
 
       <Box display="flex" justifyContent="center" mb={3}>
         <ToggleButtonGroup
@@ -229,52 +275,116 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
           <Grid item key={plan.id} xs={12} sm={4}>
             <Card sx={styles.pricingCard}>
               <CardContent>
-                <Box display="flex" justifyContent="center" mb={2}>
-                  <Typography variant="h6" color="text.secondary" mr={1}>
-                    {plan.name}
-                  </Typography>
-                  {plan.recommended && (
-                    <Chip
-                      label="POPULAR"
-                      color="secondary"
-                      sx={{ fontWeight: 'bold', height: 28, pt: '1px' }}
-                    />
-                  )}
-                </Box>
-                <Box display="flex" justifyContent="center" mb={2}>
-                  <Typography
-                    component="h2"
-                    variant="h4"
-                    fontFamily="Inter, system-ui, sans-serif"
-                  >
-                    {currency === 'INR' ? `₹${plan.inr}` : `$${plan.usd}`}
-                  </Typography>
-                </Box>
                 <Typography
                   variant="h6"
                   color="text.secondary"
                   textAlign="center"
+                  mb={1}
                 >
-                  <strong>{plan.credits}</strong> AI Credits
+                  {plan.name}
                 </Typography>
+                <Typography
+                  component="h2"
+                  variant="h4"
+                  textAlign="center"
+                  fontFamily="Inter, system-ui, sans-serif"
+                >
+                  {currency === 'INR' ? `₹${plan.inr}` : `$${plan.usd}`}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  textAlign="center"
+                  mt={2}
+                >
+                  {plan.id !== 'free'
+                    ? `${plan.duration} days of access`
+                    : 'No expiration'}
+                </Typography>
+                <Divider sx={{ my: 2 }} />
+                <Typography variant="h6" textAlign="center" mb={0.5}>
+                  <strong>{plan.credits} AI credits</strong>
+                </Typography>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  textAlign="center"
+                >
+                  {plan.id !== 'free' ? 'Available upfront' : 'One-time'}
+                </Typography>
+                <Divider sx={{ my: 2 }} />
+                {[
+                  'All visualizations',
+                  'AI-powered explanations',
+                  `${plan.saveLimit} saves per algorithm`,
+                  plan.id !== 'free' ? 'Ad-free access' : 'Contains ads',
+                ].map((feature, index) => (
+                  <Box
+                    key={feature}
+                    display="flex"
+                    alignItems="center"
+                    gap={1}
+                    mt={1}
+                  >
+                    {index === 3 && plan.id === 'free' ? (
+                      <RemoveCircleOutline color="warning" fontSize="small" />
+                    ) : (
+                      <CheckCircleOutline color="success" fontSize="small" />
+                    )}
+                    <Typography>{feature}</Typography>
+                  </Box>
+                ))}
               </CardContent>
               <CardActions>
                 <Button
                   fullWidth
-                  variant="contained"
+                  variant={plan.id !== 'free' ? 'contained' : 'outlined'}
                   size="large"
                   onClick={() => handlePurchase(plan)}
-                  disabled={loadingId !== null}
+                  disabled={
+                    loadingId !== null ||
+                    authStatus === 'loading' ||
+                    Boolean(
+                      session &&
+                      (plan.id === 'free' ||
+                        !planId ||
+                        (hasPaidPlan && !isPlanUpgrade(planId, plan.id))),
+                    )
+                  }
                 >
-                  <strong>
-                    {loadingId === plan.id ? 'Processing...' : 'Buy Now'}
-                  </strong>
+                  <strong>{purchaseLabel(plan)}</strong>
                 </Button>
               </CardActions>
             </Card>
           </Grid>
         ))}
       </Grid>
+
+      <Box sx={styles.introBox}>
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight="bold"
+          color="primary"
+          gutterBottom
+          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+        >
+          <AutoAwesomeOutlined /> How AI credits work
+        </Typography>
+        <Typography lineHeight={1.6} mb={1}>
+          Each AI summary uses a few credits to generate a step-by-step
+          explanation tailored to the algorithm and exact input you are
+          visualizing. Free accounts receive 50 credits once to try it out. Paid
+          plans include ad-free access and higher save limits. All credits are
+          available as soon as your plan starts.
+        </Typography>
+        <Typography lineHeight={1.6} color="text.secondary">
+          Paid plans do not renew automatically. Unused paid credits expire when
+          the plan ends. Any remaining free credits are available again after
+          your paid plan ends. Saved items remain accessible after expiry, but
+          new saves are subject to your current plan’s limit.
+        </Typography>
+      </Box>
 
       {dialog}
 

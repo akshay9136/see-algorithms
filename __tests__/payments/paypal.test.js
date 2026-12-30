@@ -1,12 +1,13 @@
 import db from '@/utils/firebase-utils';
-import { AD_FREE_PLANS, PRICING_PLANS } from '@/utils/constants';
+import { PRICING_PLANS } from '@/utils/constants';
+import { activatePlan } from '@/utils/membership';
 import {
   capturePaypalOrder,
   createPaypalOrder,
   fulfillPaypalOrder,
-} from '@/utils/paypal-orders';
-import { verifyPaypalWebhook } from '@/utils/paypal-webhooks';
-import { paypalConfig } from '@/utils/paypal';
+} from '@/utils/payments/paypal-orders';
+import { verifyPaypalWebhook } from '@/utils/payments/paypal-webhooks';
+import { paypalConfig } from '@/utils/payments/paypal';
 import webhook from '@/pages/api/payments/paypal/webhook';
 
 jest.mock('@/utils/firebase-utils', () => ({
@@ -17,18 +18,15 @@ jest.mock('@/utils/firebase-utils', () => ({
   },
 }));
 
-jest.mock('firebase-admin/firestore', () => ({
-  FieldValue: { increment: (amount) => ({ increment: amount }) },
-}));
-
 jest.mock('@/utils/middlewares', () => ({
   withMethod: () => (handler) => handler,
 }));
 
 const record = {
   userId: 'google_buyer',
-  planId: 'basic',
-  credits: 100,
+  planId: 'plus-15d',
+  duration: 15,
+  credits: 300,
   amount: '4.99',
   currency: 'USD',
   merchantId: 'MERCHANT',
@@ -66,6 +64,8 @@ const response = (data, ok = true) => ({
 let stored;
 let transaction;
 let ref;
+let userRef;
+let userData;
 let originalEnv;
 let originalFetch;
 
@@ -89,11 +89,17 @@ beforeEach(() => {
     set: jest.fn(),
     update: jest.fn(),
   };
-  db.collection.mockReturnValue({ doc: jest.fn(() => ref) });
+  userData = { credits: 15 };
+  userRef = {
+    get: jest.fn(async () => ({ exists: true, data: () => ({ ...userData }) })),
+  };
+  db.collection.mockImplementation((name) => ({
+    doc: jest.fn(() => (name === 'paypalOrders' ? ref : userRef)),
+  }));
   transaction = {
-    get: ref.get,
+    get: jest.fn((doc) => doc.get()),
     update: jest.fn((doc, patch) => {
-      if (patch.status) Object.assign(stored, patch);
+      Object.assign(doc === ref ? stored : userData, patch);
     }),
   };
   // Serialize callbacks like Firestore's conflict/retry behavior.
@@ -116,7 +122,7 @@ it('requires explicit environment and credentials', () => {
   expect(() => paypalConfig()).toThrow('unavailable');
 });
 
-it('uses server prices and stores the buyer and immutable credit quantity', async () => {
+it('uses server prices and stores the buyer and immutable allowance and duration', async () => {
   global.fetch
     .mockResolvedValueOnce(response({ access_token: 'token' }))
     .mockResolvedValueOnce(
@@ -131,21 +137,23 @@ it('uses server prices and stores the buyer and immutable credit quantity', asyn
       }),
     );
 
-  expect(await createPaypalOrder('basic', 'google_buyer')).toEqual({
+  expect(await createPaypalOrder('plus-15d', 'google_buyer')).toEqual({
     approvalUrl: 'https://www.sandbox.paypal.com/checkoutnow?token=PAYPAL123',
   });
   expect(ref.set).toHaveBeenCalledWith(
     expect.objectContaining({
       userId: 'google_buyer',
-      amount: PRICING_PLANS[0].usd.toFixed(2),
-      credits: 100,
+      amount: PRICING_PLANS[1].usd.toFixed(2),
+      duration: 15,
+      credits: 300,
       currency: 'USD',
     }),
   );
+  expect(ref.set.mock.calls[0][0]).not.toHaveProperty('product');
   const payload = JSON.parse(global.fetch.mock.calls[1][1].body);
   expect(payload.purchase_units[0]).toMatchObject({
     custom_id: 'local123',
-    amount: { value: PRICING_PLANS[0].usd.toFixed(2), currency_code: 'USD' },
+    amount: { value: PRICING_PLANS[1].usd.toFixed(2), currency_code: 'USD' },
   });
   expect(payload.payment_source.paypal.experience_context).toMatchObject({
     user_action: 'PAY_NOW',
@@ -156,31 +164,12 @@ it('uses server prices and stores the buyer and immutable credit quantity', asyn
   });
 });
 
-it('rejects unknown plans before contacting PayPal', async () => {
-  await expect(createPaypalOrder('fake', 'google_buyer')).rejects.toThrow(
-    'Invalid plan',
-  );
-  expect(global.fetch).not.toHaveBeenCalled();
-});
-
 it('rejects another user before contacting PayPal', async () => {
   await expect(
     capturePaypalOrder('local123', 'other_user'),
   ).rejects.toMatchObject({ status: 403 });
 
   expect(global.fetch).not.toHaveBeenCalled();
-});
-
-it('awards credits only once across overlapping callback/webhook fulfillment', async () => {
-  const results = await Promise.all([
-    fulfillPaypalOrder(completedOrder()),
-    fulfillPaypalOrder(completedOrder()),
-  ]);
-  expect(results).toEqual(['SUCCESS', 'SUCCESS']);
-  expect(
-    transaction.update.mock.calls.filter(([, patch]) => patch.credits),
-  ).toEqual([[ref, { credits: { increment: 100 } }]]);
-  expect(stored).toMatchObject({ status: 'SUCCESS', captureId: 'CAPTURE123' });
 });
 
 it.each(['amount', 'currency', 'merchant', 'order', 'captureAmount'])(
@@ -303,94 +292,116 @@ it.each([
         links: href ? [{ rel: 'payer-action', href }] : [],
       }),
     );
-  await expect(createPaypalOrder('basic', 'google_buyer')).rejects.toThrow(
+  await expect(createPaypalOrder('plus-15d', 'google_buyer')).rejects.toThrow(
     'valid checkout URL',
   );
 });
 
-describe('PayPal ad-free orders', () => {
-  it('creates an ad-free PayPal order targeting /remove-ads without credits', async () => {
-    global.fetch
-      .mockResolvedValueOnce(response({ access_token: 'token' }))
-      .mockResolvedValueOnce(
-        response({
-          id: 'PAYPAL_ADFREE',
-          links: [
-            {
-              rel: 'payer-action',
-              href: 'https://www.sandbox.paypal.com/checkoutnow?token=PAYPAL_ADFREE',
-            },
-          ],
-        }),
-      );
+it.each(['free', 'adfree-1m'])('rejects new checkout for unsupported plan %s', async (planId) => {
+  await expect(createPaypalOrder(planId, 'google_buyer')).rejects.toThrow('Invalid plan');
+  expect(global.fetch).not.toHaveBeenCalled();
+});
 
-    const plan = AD_FREE_PLANS[1]; // 6 Months
-    expect(await createPaypalOrder(plan.id, 'google_buyer')).toEqual({
-      approvalUrl:
-        'https://www.sandbox.paypal.com/checkoutnow?token=PAYPAL_ADFREE',
-    });
+it.each([
+  { planId: 'adfree-1m' },
+  { planId: 'free' },
+  { credits: 600 },
+  { duration: 7 },
+])('rejects unsupported or invalid existing order %j before capture or fulfillment', async (overrides) => {
+  stored = { ...stored, ...overrides };
+  await expect(capturePaypalOrder('local123', 'google_buyer')).rejects.toThrow('Invalid membership order');
+  expect(global.fetch).not.toHaveBeenCalled();
+  await expect(fulfillPaypalOrder(completedOrder())).rejects.toThrow('Invalid membership order');
+  expect(transaction.update).not.toHaveBeenCalled();
+});
 
-    const storedArg = ref.set.mock.calls[0][0];
-    expect(storedArg).toMatchObject({
-      userId: 'google_buyer',
-      planId: plan.id,
-      product: 'ad_free',
-      duration: 180,
-      amount: plan.usd.toFixed(2),
-      currency: 'USD',
-    });
-    expect(storedArg.credits).toBeUndefined();
-
-    const payload = JSON.parse(global.fetch.mock.calls[1][1].body);
-    expect(payload.payment_source.paypal.experience_context).toMatchObject({
-      return_url:
-        'https://preview.example.com/remove-ads?paypal=approved&orderId=local123',
-      cancel_url:
-        'https://preview.example.com/remove-ads?paypal=cancelled&orderId=local123',
-    });
+it('fulfills a membership exactly once across capture and webhook', async () => {
+  expect(await Promise.all([
+    fulfillPaypalOrder(completedOrder()),
+    fulfillPaypalOrder(completedOrder()),
+  ])).toEqual(['SUCCESS', 'SUCCESS']);
+  expect(userData.credits).toBe(15);
+  expect(userData.paidPlan).toMatchObject({
+    orderId: 'paypal:local123', planId: 'plus-15d', credits: 300, remaining: 300,
   });
+  expect(transaction.update.mock.calls.filter(([doc]) => doc === userRef)).toHaveLength(1);
+  expect(stored).toMatchObject({ status: 'SUCCESS', captureId: 'CAPTURE123' });
+});
 
-  it('sets adFreeUntil once across concurrent callback/webhook fulfillment', async () => {
-    const plan = AD_FREE_PLANS[2]; // Annual
-    stored = {
-      userId: 'google_buyer',
-      planId: plan.id,
-      product: 'ad_free',
-      duration: 365,
-      amount: plan.usd.toFixed(2),
-      currency: 'USD',
-      merchantId: 'MERCHANT',
-      paypalOrderId: 'PAYPAL_ADFREE',
-      status: 'PENDING',
-    };
-    const userRef = {
-      get: jest.fn(async () => ({
-        exists: true,
-        data: () => ({ credits: 50 }),
-      })),
-    };
-    db.collection.mockImplementation((name) => ({
-      doc: jest.fn(() => (name === 'paypalOrders' ? ref : userRef)),
+it.each([
+  ['plus-15d', 300, 15, 'plus-15d'],
+  ['pro-30d', 600, 30, 'plus-15d'],
+  ['pro-30d', 600, 30, 'pro-30d'],
+])('blocks ineligible checkout for active %s (%s credits) buying %s', async (planId, credits, duration, nextPlanId) => {
+  Object.assign(userData, activatePlan({}, { planId, duration, credits }, 'active'));
+  await expect(createPaypalOrder(nextPlanId, 'google_buyer')).rejects.toMatchObject({ status: 409 });
+  expect(ref.set).not.toHaveBeenCalled();
+  expect(global.fetch).not.toHaveBeenCalled();
+});
+
+it('does not capture an earlier approved PayPal order while another plan is active', async () => {
+  Object.assign(userData, activatePlan({}, { planId: 'pro-30d', duration: 30, credits: 600 }, 'active'));
+  global.fetch
+    .mockResolvedValueOnce(response({ access_token: 'token' }))
+    .mockResolvedValueOnce(response({ ...completedOrder(), status: 'APPROVED' }));
+  expect(await capturePaypalOrder('local123', 'google_buyer')).toBe('ACTIVE_PLAN');
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  expect(transaction.update).not.toHaveBeenCalled();
+});
+
+it('flags an overlapping completed PayPal payment for review without changing the active plan', async () => {
+  Object.assign(userData, activatePlan({}, { planId: 'pro-30d', duration: 30, credits: 600 }, 'active'));
+  expect(await fulfillPaypalOrder(completedOrder())).toBe('REVIEW_REQUIRED');
+  expect(await fulfillPaypalOrder(completedOrder())).toBe('REVIEW_REQUIRED');
+  expect(stored).toMatchObject({
+    status: 'REVIEW_REQUIRED', reviewReason: 'ACTIVE_PLAN', captureId: 'CAPTURE123',
+  });
+  expect(transaction.update.mock.calls.filter(([doc]) => doc === userRef)).toHaveLength(0);
+  expect(userData.paidPlan).toMatchObject({ orderId: 'active', planId: 'pro-30d' });
+});
+
+it('creates a PayPal upgrade at full Pro price', async () => {
+  Object.assign(userData, activatePlan({}, { planId: 'plus-15d', duration: 15, credits: 300 }, 'active'));
+  global.fetch
+    .mockResolvedValueOnce(response({ access_token: 'token' }))
+    .mockResolvedValueOnce(response({
+      id: 'PAYPAL123', links: [{ rel: 'payer-action', href: 'https://www.sandbox.paypal.com/checkoutnow?token=PAYPAL123' }],
     }));
-    transaction.get = jest.fn((docRef) => docRef.get());
+  await createPaypalOrder('pro-30d', 'google_buyer');
+  expect(ref.set).toHaveBeenCalledWith(expect.objectContaining({
+    planId: 'pro-30d', amount: '8.99',
+  }));
+});
 
-    const order = completedOrder();
-    order.id = 'PAYPAL_ADFREE';
-    order.purchase_units[0].amount.value = plan.usd.toFixed(2);
-    order.purchase_units[0].payments.captures[0].amount.value =
-      plan.usd.toFixed(2);
+it('fulfills a Pro payment by replacing the active Plus plan only once', async () => {
+  Object.assign(userData, activatePlan({}, { planId: 'plus-15d', duration: 15, credits: 300 }, 'active'));
+  userData.paidPlan.remaining = 7;
+  Object.assign(stored, { planId: 'pro-30d', duration: 30, credits: 600, amount: '8.99' });
+  const order = completedOrder();
+  order.purchase_units[0].amount.value = '8.99';
+  order.purchase_units[0].payments.captures[0].amount.value = '8.99';
+  expect(await fulfillPaypalOrder(order)).toBe('SUCCESS');
+  expect(await fulfillPaypalOrder(order)).toBe('SUCCESS');
+  expect(transaction.update.mock.calls.filter(([doc]) => doc === userRef)).toHaveLength(1);
+  expect(userData.paidPlan).toMatchObject({ planId: 'pro-30d', remaining: 600 });
+  expect(userData.credits).toBe(15);
+});
 
-    const results = await Promise.all([
-      fulfillPaypalOrder(order),
-      fulfillPaypalOrder(order),
-    ]);
-    expect(results).toEqual(['SUCCESS', 'SUCCESS']);
-    const userUpdates = transaction.update.mock.calls.filter(
-      ([docRef]) => docRef === userRef,
-    );
-    expect(userUpdates).toHaveLength(1);
-    expect(userUpdates[0][1]).toEqual({ adFreeUntil: expect.any(String) });
-    expect(userUpdates[0][1].credits).toBeUndefined();
-    expect(stored).toMatchObject({ status: 'SUCCESS', captureId: 'CAPTURE123' });
-  });
+it('captures an approved Plus to Pro upgrade', async () => {
+  Object.assign(userData, activatePlan({}, { planId: 'plus-15d', duration: 15, credits: 300 }, 'active'));
+  Object.assign(stored, { planId: 'pro-30d', duration: 30, credits: 600, amount: '8.99' });
+  const order = completedOrder();
+  order.purchase_units[0].amount.value = '8.99';
+  order.purchase_units[0].payments.captures[0].amount.value = '8.99';
+  const token = response({ access_token: 'token' });
+  global.fetch
+    .mockResolvedValueOnce(token)
+    .mockResolvedValueOnce(response({ ...order, status: 'APPROVED' }))
+    .mockResolvedValueOnce(token)
+    .mockResolvedValueOnce(response(order));
+
+  expect(await capturePaypalOrder('local123', 'google_buyer')).toBe('SUCCESS');
+  expect(global.fetch).toHaveBeenCalledTimes(4);
+  expect(userData.paidPlan).toMatchObject({ orderId: 'paypal:local123', planId: 'pro-30d', remaining: 600 });
+  expect(userData.credits).toBe(15);
 });

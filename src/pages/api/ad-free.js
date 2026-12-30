@@ -1,6 +1,7 @@
 import db from '@/utils/firebase-utils';
 import { withAuth, withMethod } from '@/utils/middlewares';
-import { isAdFreeActive } from '@/utils/ad-free';
+import { isAdFreeActive } from '@/utils/membership';
+import { getAdFreeUntil } from '@/utils/membership';
 import compose from 'ramda/src/compose';
 
 async function handler(req, res, user) {
@@ -13,9 +14,10 @@ async function handler(req, res, user) {
       return res.status(404).send('User not found');
     }
     const data = userDoc.data();
-    const adFreeUntil = data.adFreeUntil ?? null;
+    const now = Date.now();
+    const adFreeUntil = getAdFreeUntil(data, now);
     res.status(200).json({
-      adFree: isAdFreeActive(adFreeUntil),
+      adFree: isAdFreeActive(adFreeUntil, now),
       adFreeUntil,
     });
   } catch (err) {

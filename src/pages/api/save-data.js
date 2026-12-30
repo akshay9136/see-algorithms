@@ -1,4 +1,5 @@
 import db from '@/utils/firebase-utils';
+import { getSaveLimit } from '@/utils/membership';
 import compose from 'ramda/src/compose';
 import {
   withAuth,
@@ -51,31 +52,45 @@ async function handleSave(req, res, userId) {
   const { algoId, type, data } = req.body;
 
   const dataRef = db.collection('savedData');
-  const snapshot = await dataRef
-    .where('userId', '==', userId)
-    .where('algoId', '==', algoId)
-    .get();
+  const userRef = db.collection('users').doc(userId);
+  const docRef = dataRef.doc();
+  const result = await db.runTransaction(async (transaction) => {
+    const userDoc = await transaction.get(userRef);
+    if (!userDoc.exists) return { status: 404, message: 'User not found' };
 
-  if (snapshot.size >= 10) {
-    return res
-      .status(400)
-      .send('Maximum 10 saves per algorithm. Delete older ones to save new.');
+    const limit = getSaveLimit(userDoc.data());
+    const snapshot = await transaction.get(
+      dataRef
+        .where('userId', '==', userId)
+        .where('algoId', '==', algoId)
+        .limit(limit),
+    );
+
+    if (snapshot.size >= limit) {
+      return {
+        status: 400,
+        message: `Maximum ${limit} saves per algorithm. Delete older ones to save new.`,
+      };
+    }
+
+    const item = {
+      algoId,
+      data: JSON.stringify(data),
+      createdAt: new Date().toISOString(),
+    };
+
+    // Updating the shared user document serializes concurrent saves, so
+    // requests cannot both claim the same final available slot.
+    transaction.update(userRef, { lastSavedAt: item.createdAt });
+    transaction.create(docRef, { ...item, userId, type });
+
+    return { status: 201, item: { id: docRef.id, ...item } };
+  });
+
+  if (result.status !== 201) {
+    return res.status(result.status).send(result.message);
   }
-
-  const docRef = await dataRef.add({
-    userId,
-    algoId,
-    type,
-    data: JSON.stringify(data),
-    createdAt: new Date().toISOString(),
-  });
-
-  res.status(201).json({
-    id: docRef.id,
-    algoId,
-    data: JSON.stringify(data),
-    createdAt: new Date().toISOString(),
-  });
+  res.status(201).json(result.item);
 }
 
 async function handleDelete(req, res, userId, doc) {

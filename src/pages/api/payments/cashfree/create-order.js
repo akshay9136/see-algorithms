@@ -1,8 +1,12 @@
 import db from '@/utils/firebase-utils';
 import compose from 'ramda/src/compose';
 import { withMethod, withAuth, withQueryParams } from '@/utils/middlewares';
-import { getPlanById } from '@/utils/ad-free';
-import { baseUrlPg } from '@/common/utils';
+import {
+  ACTIVE_PLAN_MESSAGE,
+  getPlanById,
+  canActivatePlan,
+} from '@/utils/membership';
+import { baseUrlPg } from '@/utils/constants';
 
 /**
  * Generate deterministic dummy phone  from orderId
@@ -21,7 +25,6 @@ function getPhoneNumber(orderId) {
  */
 async function handler(req, res, user) {
   const { planId } = req.query;
-
   const plan = getPlanById(planId);
   if (!plan) return res.status(400).send('Invalid plan');
 
@@ -41,6 +44,11 @@ async function handler(req, res, user) {
   };
 
   try {
+    const userDoc = await db.collection('users').doc(user.userId).get();
+    if (!userDoc.exists) return res.status(404).send('User not found');
+    if (!canActivatePlan(userDoc.data(), planId))
+      return res.status(409).send(ACTIVE_PLAN_MESSAGE);
+
     const response = await fetch(`${baseUrlPg()}/orders`, {
       method: 'POST',
       headers: {
@@ -66,8 +74,10 @@ async function handler(req, res, user) {
       userId: user.userId,
       email: user.email,
       planId,
-      product: plan.product,
       amount: plan.inr,
+      duration: plan.duration,
+      credits: plan.credits,
+      currency: 'INR',
       status: 'PENDING',
       createdAt: new Date().toISOString(),
     });

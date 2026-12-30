@@ -1,9 +1,9 @@
 import { withMethod } from '@/utils/middlewares';
-import { paypalApiError } from '@/utils/paypal';
+import { paypalApiError } from '@/utils/payments/paypal';
 import {
   processPaypalWebhook,
   verifyPaypalWebhook,
-} from '@/utils/paypal-webhooks';
+} from '@/utils/payments/paypal-webhooks';
 
 async function handler(req, res) {
   try {

@@ -12,7 +12,7 @@ export default function Privacy() {
         </Typography>
 
         <Typography variant="body2" color="text.secondary" gutterBottom>
-          Last updated: 1 July 2026
+          Last updated: 28 December 2026
         </Typography>
 
         <Box sx={{ mt: 4 }}>
@@ -45,7 +45,7 @@ export default function Privacy() {
               database to manage your account and allocate your AI Credits.
             </Typography>
             <Typography component="li">
-              <strong>Transaction Logs:</strong> If you purchase AI Credits, we
+              <strong>Transaction Logs:</strong> If you purchase a paid plan, we
               store logs of the transaction (including the plan purchased,
               transaction amount, payment date, email address, and account
               identifier). Actual payment details (such as credit card numbers)
@@ -78,8 +78,7 @@ export default function Privacy() {
               sign-in.
             </Typography>
             <Typography component="li">
-              To track, allocate, and deduct AI Credits that you purchase or
-              consume.
+              To allocate and deduct AI Credits and track your usage.
             </Typography>
             <Typography component="li">
               To process payments and maintain financial records.

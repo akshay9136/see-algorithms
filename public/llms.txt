@@ -3,7 +3,7 @@
 > See Algorithms provides interactive, step-by-step visualizations for sorting algorithms, graph algorithms, and data structures to help students and educators learn computer science concepts.
 
 - Creator: Akshay Karande <hello@see-algorithms.com>
-- License: Content under CC BY-NC 4.0; Code under MIT
+- License: Original software is proprietary (all rights reserved). Educational content is licensed under CC BY-NC 4.0. See https://github.com/akshay9136/see-algorithms/blob/main/LICENSE
 - Source: https://github.com/akshay9136/see-algorithms
 
 ## Articles (Deep-dive educational content)
