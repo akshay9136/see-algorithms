@@ -188,18 +188,17 @@ it('shows all three plans, upfront credits, and both currencies', () => {
     '₹0',
     '₹299',
     '₹499',
-    'One-time',
+    'No expiration',
+    '15 days of access',
+    '30 days of access',
     '50 AI credits',
     '300 AI credits',
     '600 AI credits',
-    '5 saves per algorithm',
   ]) {
     expect(screen.getByText(text)).toBeInTheDocument();
   }
-  expect(screen.getAllByText('Available upfront')).toHaveLength(2);
-  expect(screen.getByText('15 days of access')).toBeInTheDocument();
-  expect(screen.getByText('30 days of access')).toBeInTheDocument();
   expect(screen.getAllByText('Ad-free access')).toHaveLength(2);
+  expect(screen.getByText('5 saves per algorithm')).toBeInTheDocument();
   expect(screen.getByText('10 saves per algorithm')).toBeInTheDocument();
   expect(screen.getByText('20 saves per algorithm')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'USD' }));

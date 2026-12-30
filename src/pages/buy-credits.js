@@ -305,13 +305,6 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
                 <Typography variant="h6" textAlign="center" mb={0.5}>
                   <strong>{plan.credits} AI credits</strong>
                 </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  textAlign="center"
-                >
-                  {plan.id !== 'free' ? 'Available upfront' : 'One-time'}
-                </Typography>
                 <Divider sx={{ my: 2 }} />
                 {[
                   'All visualizations',
@@ -374,9 +367,10 @@ export default function BuyCredits({ paymentStatus, returnUrl }) {
         <Typography lineHeight={1.6} mb={1}>
           Each AI summary uses a few credits to generate a step-by-step
           explanation tailored to the algorithm and exact input you are
-          visualizing. Free accounts receive 50 credits once to try it out. Paid
-          plans include ad-free access and higher save limits. All credits are
-          available as soon as your plan starts.
+          visualizing. Your balance updates automatically after each summary.
+          Free accounts receive 50 credits once to try it out. Paid plans
+          include ad-free access and higher save limits so you can keep
+          exploring without interruption.
         </Typography>
         <Typography lineHeight={1.6} color="text.secondary">
           Paid plans do not renew automatically. Unused paid credits expire when
